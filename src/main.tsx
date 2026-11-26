@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { scenario as s, type Trade } from '../config/scenario'
 import { Portfolios, drift } from './Portfolios'
 import './style.css'
+import './invest.css'
 
 const stages = ['portfolio','idea','decision','review','journal']
 const titles = ['Портфель','Предложение','Выбор сделок','Проверка','Журнал']
