@@ -6,4 +6,4 @@ export const scenario = {
     { id:'line', name:'Линия', kind:'ETF', holding:650, limit:10, delta:100, color:'#dca970' }
   ]
 }
-export type Trade = typeof scenario.trades[number]
+export type Trade = Omit<typeof scenario.trades[number], 'limit'> & { limit:number|null }
