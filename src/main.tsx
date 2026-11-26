@@ -41,22 +41,37 @@ function Asset({trade}:{trade:Trade}) {
   return <span className="asset"><i className="dot" style={{background:trade.color}}/>{trade.name}</span>
 }
 function Mandate() {
-  const parts=[...s.trades,{name:'Прочие активы',holding:s.other,color:'#b6a8c9'},{name:'Деньги',holding:s.cash,color:'#73748f'}]
-  return <div className="grid"><section className="hero"><h2>Стоимость портфеля</h2><div className="big">{euro(s.total)}</div><div className="strip" aria-hidden="true">{parts.map(p=><i key={p.name} style={{flex:p.holding,background:p.color}}/>)}</div><div className="legend">{parts.map(p=><span key={p.name}><i className="dot" style={{background:p.color}}/>{p.name} {pct(p.holding)}</span>)}</div></section><section className="card"><h2>Ваши ограничения</h2><Row label="Горизонт" value={s.horizon}/>{s.trades.map(t=><Row key={t.id} label={'Лимит позиции «'+t.name+'»'} value={t.limit+'%'}/>)}</section></div>
+  const parts = [...s.trades,{name:'Прочие активы',holding:s.other,color:'#899ccf'},{name:'Деньги',holding:s.cash,color:'#e1e8ff'}]
+  return <><section className="hero"><div className="hero-art" aria-hidden="true"/><h2>Стоимость портфеля</h2><div className="big">{euro(s.total)}</div><span className="hero-cash">Доступно {euro(s.cash)}</span></section>
+    <details className="allocation"><summary>Состав портфеля</summary><div className="strip" aria-hidden="true">{parts.map(p=><i key={p.name} style={{flex:p.holding,background:p.color}}/>)}</div>{parts.map(p=><Row key={p.name} label={<span className="asset"><i className="dot" style={{background:p.color}}/>{p.name}</span>} value={pct(p.holding)}/>)}</details>
+    <h2 className="section-title">Мои ограничения</h2><section className="card limits">
+    <Row label={<span className="limit-label"><i className="coin clock" aria-hidden="true"/>Горизонт</span>} value={s.horizon}/>
+    {s.trades.map(t=><Row key={t.id} label={<span className="limit-label"><i className={'coin '+t.id} aria-hidden="true">{t.name[0]}</i><span>{t.name}<small>Лимит позиции · {t.kind}</small></span></span>} value={t.limit+'%'}/>)}</section></>
 }
-function TradeCard({t,d,onChoice,editing,onEdit,cash}:{t:Trade,d?:Choice,onChoice:(choice:Choice)=>void,editing:boolean,onEdit:(v:boolean)=>void,cash:number}) {
-  const [error,setError]=useState('')
+function AmountSheet({t,d,cash,close,save}:{t:Trade,d?:Choice,cash:number,close:()=>void,save:(value:number)=>void}) {
+  const sheet = useRef<HTMLDialogElement>(null)
+  const [raw,setRaw] = useState(String(d?.action==='edit'?d.amount:Math.abs(t.delta)))
+  const [error,setError] = useState('')
+  const amount = Number(raw.replace(',','.'))
+  const max = t.delta<0 ? t.holding : cash+effect(t,d)
+  const valid = /^\d+(?:[.,]\d{1,2})?$/.test(raw) && amount>0 && amount<=max
+  useEffect(()=>{const el=sheet.current!;el.showModal();return()=>el.close()},[])
   function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const amount=Number(new FormData(e.currentTarget).get('amount'))
-    const max=t.delta<0?t.holding:cash+effect(t,d)
-    if(!Number.isFinite(amount) || amount<=0 || amount>max) {setError('Введите сумму от 0,01 € до '+euro(max)+'.');return}
-    onChoice({action:'edit',amount})
+    if(!valid){setError('Введите сумму от 0,01 € до '+euro(max)+' с точностью до цента.');return}
+    save(amount)
   }
-  return <article className="card trade"><div className="headrow"><h2><Asset trade={t}/></h2><span className="tag">{t.kind} · {direction(t)} {euro(Math.abs(t.delta))}</span></div>
+  return <dialog className="sheet" ref={sheet} aria-labelledby="amount-title" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===sheet.current)close()}}><form className="sheet-body" onSubmit={submit}>
+    <div className="grab"/><div className="sheet-head"><h2 id="amount-title">Размер сделки</h2><button className="round" type="button" aria-label="Закрыть" onClick={close}>×</button></div>
+    <p>{direction(t)} · {t.name}</p><label>Сумма сделки, €<input autoFocus inputMode="decimal" value={raw} onChange={e=>{setRaw(e.target.value);setError('')}}/></label>
+    <Row label="Доля после сделки" value={valid?pct(t.holding+Math.sign(t.delta)*amount):'—'}/><Row label="Ваш лимит" value={t.limit+'%'}/>
+    {error && <p className="warn" role="alert">{error}</p>}<button className="btn primary">Применить</button></form></dialog>
+}
+function TradeCard({t,d,onChoice,editing,onEdit,cash}:{t:Trade,d?:Choice,onChoice:(choice:Choice)=>void,editing:boolean,onEdit:(v:boolean)=>void,cash:number}) {
+  return <article className="card trade"><div className="instrument"><i aria-hidden="true" className={'coin '+t.id}>{t.name[0]}</i><div><h2>{t.name}</h2><small>{t.kind} · {direction(t)}</small></div><strong>{euro(Math.abs(t.delta))}</strong></div>
     <div className="stats"><Stat label="Сейчас" value={pct(t.holding)}/><Stat label="Предложение ИИ" value={pct(t.holding+t.delta)}/><Stat label="Ваш лимит" value={t.limit+'%'}/><Stat label="Ваш выбор" value={d?pct(t.holding+effect(t,d)):'—'}/></div>
-    <div className="actions">{(Object.keys(verbs) as Action[]).map(action=><button key={action} className="choice" data-id={t.id} data-act={action} aria-pressed={d?.action===action} onClick={()=>{setError('');if(action==='edit')onEdit(true);else onChoice({action,amount:action==='accept'?Math.abs(t.delta):0})}}>{verbs[action]}</button>)}</div>
-    {editing && <form className="edit" onSubmit={submit}><label>Сумма сделки, €<input autoFocus required type="number" name="amount" min="0.01" step="0.01" defaultValue={d?.action==='edit'?d.amount:Math.abs(t.delta)}/></label><button className="btn">Применить</button><button className="btn" type="button" onClick={()=>onEdit(false)}>Отмена</button><p role="alert">{error}</p></form>}
+    <div className="choices">{(Object.keys(verbs) as Action[]).map(action=><button key={action} className="choice" data-id={t.id} data-act={action} aria-pressed={d?.action===action} onClick={()=>{if(action==='edit')onEdit(true);else onChoice({action,amount:action==='accept'?Math.abs(t.delta):0})}}>{verbs[action]}</button>)}</div>
+    {editing && <AmountSheet t={t} d={d} cash={cash} close={()=>onEdit(false)} save={amount=>onChoice({action:'edit',amount})}/>}
   </article>
 }
 function Report({t,d}:{t:Trade,d:Choice}) {
@@ -64,7 +79,7 @@ function Report({t,d}:{t:Trade,d:Choice}) {
   return <article className="card"><div className="headrow"><h3><Asset trade={t}/></h3><span className="tag">{statuses[d.action]}</span></div><div className="stats"><Stat label="Предложение ИИ" value={direction(t)+' '+euro(Math.abs(t.delta))}/><Stat label="Ваше действие" value={delta?direction(t)+' '+euro(Math.abs(delta)):'Без заявки'}/><Stat label="Доля до / после" value={pct(t.holding)+' / '+pct(t.holding+delta)}/></div>{100*(t.holding+delta)/s.total>t.limit && <p className="warn">Выбранная доля превышает лимит {t.limit}%.</p>}</article>
 }
 const headings=['Ваш мандат','Предложение ИИ','Выбор сделок','Проверка выбора','Журнал решения']
-const descriptions=['Вы управляете учебным портфелем. Ознакомьтесь с лимитами, затем оцените три сделки, предложенные ИИ.','Перераспределить часть позиции в акции «Атлас» между двумя ETF. Вы сможете выбрать каждую сделку отдельно.','Сравните предложение со своим мандатом. Можно изменить сумму, отклонить сделку или отложить решение.','Сверьте выбранные суммы и влияние на портфель. До подтверждения любое решение можно изменить.','Здесь собраны предложение ИИ и ваше решение по каждой сделке.']
+const descriptions=['Проверьте свои лимиты перед оценкой стратегии.','Перераспределить часть позиции в акции «Атлас» между двумя ETF. Вы сможете выбрать каждую сделку отдельно.','Сравните предложение со своим мандатом. Можно изменить сумму, отклонить сделку или отложить решение.','Сверьте выбранные суммы и влияние на портфель. До подтверждения любое решение можно изменить.','Здесь собраны предложение ИИ и ваше решение по каждой сделке.']
 function App() {
   const [draft,setDraft]=useState(restore)
   const [route,setRoute]=useState(location.hash.slice(1))
@@ -79,21 +94,24 @@ function App() {
   const page=draft.done?4:Math.max(0,Math.min(stages.indexOf(route),draft.max,ready?3:2))
   useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(draft));setSaveFailed(false)}catch{setSaveFailed(true)}},[draft])
   useEffect(()=>{const update=()=>{setRoute(location.hash.slice(1));setEditor(null)};addEventListener('hashchange',update);return()=>removeEventListener('hashchange',update)},[])
-  useEffect(()=>{if(location.hash!=='#'+stages[page]) history.replaceState(null,'','#'+stages[page]);screen.current?.focus({preventScroll:true});window.scrollTo(0,0)},[page,route])
+  useEffect(()=>{if(location.hash!=='#'+stages[page]) history.replaceState(null,'','#'+stages[page]);screen.current?.focus({preventScroll:true});screen.current?.scrollTo(0,0)},[page,route])
   function go(i:number) {
     setEditor(null);setDraft(d=>({...d,max:Math.max(i,d.max)}));setRoute(stages[i]);history.pushState(null,'','#'+stages[i])
   }
   function reset() {
     if(confirm('Начать заново? Текущий журнал будет заменён.')) {setDraft(fresh());setRoute(stages[0]);history.replaceState(null,'','#mandate')}
   }
-  return <><header><div className="brand"><span className="mark" aria-hidden="true"><i/><i/><i/></span>TradeDraft</div><span className="demo">Демо-портфель</span></header>
-    <main><nav aria-label="Этапы сценария">{titles.map((v,i)=><button key={v} aria-current={page===i?'step':undefined} disabled={(draft.done && i!==4)||i>draft.max||(i===3 && (!ready||!!editor))} onClick={()=>go(i)}>{v}</button>)}</nav>
-    <div id="screen" tabIndex={-1} ref={screen}><h1>{headings[page]}</h1><p className="intro">{descriptions[page]}</p>
-    {page===0 && <><Mandate/><div className="actions"><button className="btn primary" onClick={()=>go(1)}>Посмотреть предложение</button></div><p className="note">Все инструменты, суммы и предложения вымышлены.</p></>}
-    {page===1 && <><section className="card"><h2>Что изменится при полном принятии</h2>{s.trades.map(t=><Row key={t.id} label={<><Asset trade={t}/> · {direction(t).toLowerCase()} на {euro(Math.abs(t.delta))}</>} value={pct(t.holding)+' → '+pct(t.holding+t.delta)}/>)}<Row label="Свободные деньги" value={euro(s.cash)+' → '+euro(s.cash-s.trades.reduce((v,t)=>v+t.delta,0))}/></section><div className="actions"><button className="btn primary" onClick={()=>go(2)}>Оценить сделки</button></div></>}
-    {page===2 && <><div className="cards">{s.trades.map(t=><TradeCard key={t.id} t={t} d={c[t.id]} editing={editor===t.id} onEdit={v=>setEditor(v?t.id:null)} cash={cash} onChoice={d=>{setEditor(null);setDraft(old=>({...old,choices:{...old.choices,[t.id]:d}}))}}/>)}</div><div className="summary" role="status">Решений {count} из {s.trades.length} · Деньги после выбора {euro(cash)}{cash<0?' · Для покупки недостаточно денег.':''}</div><button className="btn primary" disabled={!ready||!!editor} onClick={()=>go(3)}>Проверить выбор</button></>}
-    {page>=3 && <><div className="cards">{s.trades.map(t=><Report key={t.id} t={t} d={c[t.id]!}/>)}</div><div className="summary"><Row label="Выбранные заявки" value={orders}/><Row label="Свободные деньги после выбора" value={euro(cash)}/><p className="note">В симуляции цена фиксирована, расходы и вознаграждение платформы — 0 €. Все заявки учебные.</p></div><div className="actions">{page===4?<button className="btn" onClick={reset}>Начать новый проход</button>:<><button className="btn" onClick={()=>go(2)}>Изменить выбор</button><button className="btn primary" onClick={()=>{setDraft(d=>({...d,done:true,max:4}));setRoute(stages[4]);history.pushState(null,'','#journal')}}>{orders?'Подтвердить в симуляции':'Завершить без заявок'}</button></>}</div></>}
-    {saveFailed && <p className="note">Хранилище браузера недоступно. Этот журнал доступен до закрытия страницы.</p>}</div></main>
-    <footer>TradeDraft <span>Портфолио · Интерактивная концепция</span></footer></>
+  function confirmChoice() {
+    setDraft(d=>({...d,done:true,max:4}));setRoute(stages[4]);history.pushState(null,'','#journal')
+  }
+  const actions=['Посмотреть предложение','Оценить сделки','Проверить выбор',orders?'Подтвердить в симуляции':'Завершить без заявок','Начать новый проход']
+  return <main className="phone"><header className="appbar">{page>0 && page<4 ? <button className="round back" onClick={()=>go(page-1)} aria-label="Назад"><i/></button> : <span className="app-mark" aria-hidden="true"><i/><i/><i/></span>}<strong>TradeDraft</strong><span className="demo">Демо</span></header>
+    <div className="screen" id="screen" tabIndex={-1} ref={screen}><div className="progress" aria-label={'Шаг '+(page+1)+' из 5 · '+titles[page]}>{stages.map((stage,i)=><i key={stage} className={i<=page?'filled':''}/>)}</div><h1>{headings[page]}</h1><p className="intro">{descriptions[page]}</p>
+    {page===0 && <Mandate/>}
+    {page===1 && <><section className="card"><h2>Что изменится при полном принятии</h2>{s.trades.map(t=><Row key={t.id} label={<><Asset trade={t}/> · {direction(t).toLowerCase()} на {euro(Math.abs(t.delta))}</>} value={pct(t.holding)+' → '+pct(t.holding+t.delta)}/>)}<Row label="Свободные деньги" value={euro(s.cash)+' → '+euro(s.cash-s.trades.reduce((v,t)=>v+t.delta,0))}/></section></>}
+    {page===2 && <><div className="cards">{s.trades.map(t=><TradeCard key={t.id} t={t} d={c[t.id]} editing={editor===t.id} onEdit={v=>setEditor(v?t.id:null)} cash={cash} onChoice={d=>{setEditor(null);setDraft(old=>({...old,choices:{...old.choices,[t.id]:d}}))}}/>)}</div><div className="summary" role="status">Решений {count} из {s.trades.length} · Деньги после выбора {euro(cash)}{cash<0?' · Для покупки недостаточно денег.':''}</div></>}
+    {page>=3 && <><div className="cards">{s.trades.map(t=><Report key={t.id} t={t} d={c[t.id]!}/>)}</div><div className="summary"><Row label="Выбранные заявки" value={orders}/><Row label="Свободные деньги после выбора" value={euro(cash)}/><p className="note">В симуляции цена фиксирована, расходы и вознаграждение платформы — 0 €. Все заявки учебные.</p></div></>}
+    {saveFailed && <p className="note">Хранилище браузера недоступно. Этот журнал доступен до закрытия страницы.</p>}</div>
+    <footer className="dock">{page===0 && <small>Учебный сценарий · Вымышленные данные</small>}{page===3 && <button className="text-action" onClick={()=>go(2)}>Изменить выбор</button>}<button className="btn primary" disabled={page===2 && (!ready||!!editor)} onClick={()=>{if(page===4)reset();else if(page===3)confirmChoice();else go(page+1)}}>{actions[page]}</button></footer></main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
