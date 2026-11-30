@@ -34,6 +34,8 @@ export type Session = {
   condition?: Condition
   lang: Lang
   p: number
+  /** When the participant ticked the consent box; missing in sessions saved before consent was asked in the app. */
+  consentAt?: number
   started: number
   ended: number | null
   status: 'running' | 'finished'

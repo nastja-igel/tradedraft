@@ -112,6 +112,9 @@ export const researchDE: Record<string, string> = {
   'u.1b': 'Die Studienleitung wählt die Bedingung, die Person tippt ihren Code',
   'u.1s':
     'Wie bei Shore Control: Das Gerät wird fertig eingerichtet übergeben, und die Person sieht nicht, welche Variante getestet wird. Ein Code, mit dem schon eine Sitzung abgeschlossen wurde, muss vor einer zweiten Sitzung geprüft werden. So vermischen sich nie die Daten zweier Personen unter einem Code.',
+  'u.11b': 'Einwilligung direkt in der App',
+  'u.11s':
+    'Vor der ersten Aufgabe liest die Person, was gespeichert wird und dass sie jederzeit aufhören kann, und setzt ein Häkchen; die Sitzung speichert den Zeitpunkt. Derselbe Bildschirm funktioniert im Labor und auf dem eigenen Handy.',
   'u.2b': 'Kein „Später erinnern“ in der Studie',
   'u.2s': 'Ohne echte Erinnerung ist es nur eine weitere Art, Nein zu sagen, und würde die Zahl abgelehnter Ideen verwischen. Beim freien Erkunden bleibt die Option, denn dort ist sie eine echte Produktfunktion.',
   'u.3b': 'Ein kompaktes Portfolio direkt bei der Entscheidung',

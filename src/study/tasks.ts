@@ -95,7 +95,8 @@ export const tasks: StudyTask[] = [
     id: 't02',
     pair: 1,
     flawed: false,
-    title: {en: 'Vega is close to your limit', de: 'Vega ist nahe an deinem Limit'},
+    // Its own title: pair 5 already uses "Vega is close to your limit" twice.
+    title: {en: 'Vega had a strong quarter', de: 'Vega hatte ein starkes Quartal'},
     situation: {en: 'Vega is at 14% of your portfolio after a strong quarter. Your limit for it is 15%.', de: 'Vega steht nach einem starken Quartal bei 14 % deines Portfolios. Dein Limit dafür liegt bei 15 %.'},
     horizon: 3,
     cash: 1300,

@@ -155,6 +155,14 @@ function Overview({sessions, onDeleted}: {sessions: Session[]; onDeleted: () => 
             </select>
           </label>
         </div>
+        {filter === 'all' && shown.some((x) => (x.condition ?? 'balanced') === 'balanced') && shown.some((x) => (x.condition ?? 'balanced') !== 'balanced') && (
+          <p className="dash-note dash-warn" role="status">
+            {t(
+              'These numbers mix balanced and single-variant sessions. Choose a condition above to compare like with like.',
+              'Diese Zahlen mischen ausbalancierte Sitzungen und Sitzungen mit nur einer Variante. Wähle oben eine Bedingung, um Gleiches mit Gleichem zu vergleichen.'
+            )}
+          </p>
+        )}
         <h3 className="dash-sub">{t('Flawed ideas caught, by variant', 'Fehlerhafte Ideen erkannt, nach Variante')}</h3>
         <CaughtBars rows={s.byVariant} />
         <p className="dash-note">

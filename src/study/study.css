@@ -470,6 +470,17 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* On phones the bar gets its own full-width row under the label and the count. */
+@media (max-width: 560px) {
+  .dash-bars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .dash-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
 .dash-bar {
   height: 10px;
   border-radius: 99px;
@@ -481,6 +492,9 @@
   height: 100%;
   border-radius: inherit;
   transition: width 0.4s ease;
+}
+.dash-note.dash-warn {
+  color: #f0c36a;
 }
 .dash-live {
   border: 1px solid rgba(240, 195, 106, 0.35);
@@ -529,6 +543,33 @@
 }
 .dash-table th .pill {
   margin-top: 4px;
+}
+.study-consent {
+  margin-top: 12px;
+  text-align: left;
+  display: grid;
+  gap: 10px;
+}
+.study-consent h2 {
+  font-size: 17px;
+}
+.study-consent p {
+  font-size: 14px;
+  color: #a8b4b5;
+}
+.study-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 600;
+  cursor: pointer;
+}
+.study-check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex: none;
+  accent-color: #86d9ad;
 }
 .study-code-note {
   margin-top: 12px;

@@ -42,9 +42,9 @@ export function StudyRun() {
     setPid(code)
     setSession(resume(code))
   }
-  function start() {
+  function start(consentAt: number) {
     const p = participantNumber(pid)
-    persist({id: pid + '-' + Date.now(), participant: pid, condition, lang, p, started: Date.now(), ended: null, status: 'running', sequence: buildSequence(p, condition), trials: []})
+    persist({id: pid + '-' + Date.now(), participant: pid, condition, lang, p, consentAt, started: Date.now(), ended: null, status: 'running', sequence: buildSequence(p, condition), trials: []})
   }
   function record(trial: Trial) {
     if (!session) return
@@ -123,7 +123,9 @@ function CodeEntry({onEnter}: {onEnter: (code: string) => void}) {
   )
 }
 
-function Briefing({onStart}: {onStart: () => void}) {
+function Briefing({onStart}: {onStart: (consentAt: number) => void}) {
+  // Informed consent before the first task, as promised in the research plan.
+  const [agreed, setAgreed] = useState(false)
   return (
     <>
       <div className="screen study-welcome">
@@ -143,14 +145,33 @@ function Briefing({onStart}: {onStart: () => void}) {
           </p>
           <p>
             {t(
-              'After each task, one quick question. There is a short break halfway. It takes about 15 minutes. Nothing is sent anywhere; your answers stay on this device.',
-              'Nach jeder Aufgabe folgt eine kurze Frage, nach der Hälfte eine kleine Pause. Das dauert etwa 15 Minuten. Nichts wird verschickt; deine Antworten bleiben auf diesem Gerät.'
+              'After each task, one quick question. There is a short break halfway. It takes about 15 minutes.',
+              'Nach jeder Aufgabe folgt eine kurze Frage, nach der Hälfte eine kleine Pause. Das dauert etwa 15 Minuten.'
             )}
           </p>
         </div>
+        <div className="card study-consent">
+          <h2>{t('Before you start', 'Bevor es losgeht')}</h2>
+          <p>
+            {t(
+              'The app records your decisions, the time they take and your answers, under your code only, never your name. Nothing is sent automatically: the answers stay on this device until you or the researcher export them.',
+              'Die App speichert deine Entscheidungen, wie lange sie dauern, und deine Antworten, nur unter deinem Code, nie unter deinem Namen. Nichts wird automatisch verschickt: Die Antworten bleiben auf diesem Gerät, bis du oder das Forschungsteam sie exportiert.'
+            )}
+          </p>
+          <p>
+            {t(
+              'Taking part is voluntary. You can stop at any time without giving a reason and ask for your answers to be deleted.',
+              'Die Teilnahme ist freiwillig. Du kannst jederzeit ohne Angabe von Gründen aufhören und verlangen, dass deine Antworten gelöscht werden.'
+            )}
+          </p>
+          <label className="study-check">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>{t('I have read this and agree to take part.', 'Ich habe das gelesen und bin mit der Teilnahme einverstanden.')}</span>
+          </label>
+        </div>
       </div>
       <footer className="dock">
-        <button type="button" className="btn primary" onClick={onStart}>
+        <button type="button" className="btn primary" disabled={!agreed} onClick={() => onStart(Date.now())}>
           {t('Start', 'Starten')}
         </button>
       </footer>
