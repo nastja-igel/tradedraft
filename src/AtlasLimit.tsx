@@ -11,9 +11,22 @@ const ranges = parts.map((_, i) => ({start: (parts.slice(0, i).reduce((n, x) => 
 const share = (i: number) => (parts[i].amount * 100) / s.total
 const tag = (g: number) => (g < 0 ? t('over limit', 'über Limit') : g === 0 ? t('at limit', 'Limit erreicht') : g <= 2 ? t('near limit', 'nahe am Limit') : '')
 const atlas = s.trades[0].name
+/* Raising a limit silences the warning without changing the portfolio ("moving the goalposts").
+   That is a legitimate choice, so it is not blocked — but the old limit stays visible and the
+   investor can say why, which the study records next to the change. */
+export const limitReasons = {
+  plans: t('My plans or situation changed', 'Meine Pläne oder Lage haben sich geändert'),
+  strict: t('The old limit was too strict', 'Das alte Limit war zu streng'),
+  alerts: t('I want fewer warnings', 'Ich möchte weniger Warnungen'),
+  other: t('Another reason', 'Ein anderer Grund')
+}
+export type LimitReason = keyof typeof limitReasons
+const startLimit = s.trades[0].limit as number
+
 type Props = {
   limit: number
-  onLimit: (n: number) => void
+  /** reason: why the investor changed the Atlas limit, when they said so. */
+  onLimit: (n: number, reason?: LimitReason) => void
   onCompare: () => void
   readOnly?: boolean
   chart?: boolean
@@ -31,6 +44,7 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
   const [selected, setSelected] = useState<number | null>(() => (fromNotice || share(0) > limit ? 0 : null))
   const [editing, setEditing] = useState(false)
   const [raw, setRaw] = useState('')
+  const [reason, setReason] = useState<LimitReason | null>(null)
   const detail = useRef<HTMLDivElement>(null)
   const limits = [limit, northLimit, s.trades[2].limit]
   const atlasGap = limit - share(0)
@@ -103,6 +117,7 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
             <span>
               {t('Your limit ', 'Dein Limit ')}
               {pc(cap)}
+              {i === 0 && cap !== startLimit && t(' (was ' + pc(startLimit) + ')', ' (vorher ' + pc(startLimit) + ')')}
             </span>
           )}
         </div>
@@ -126,12 +141,16 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
         <div className="ad-meaning">
           <small>{t('What this means', 'Was das bedeutet')}</small>
           <p>
+            {/* The month-ago comparison only when the share itself moved; otherwise the difference
+                comes from the whole portfolio growing and reads like a change in this position. */}
             {lang2(
               <>
-                If {p.name} falls 10%, the portfolio loses about <b>{money(p.amount * 0.1)}</b>. A month ago it would have been {money(Math.round(((s.previousTotal * old) / 100) * 0.1))}.
+                If {p.name} falls 10%, the portfolio loses about <b>{money(p.amount * 0.1)}</b>.
+                {Math.abs(change) >= 0.5 && <> A month ago it would have been {money(Math.round(((s.previousTotal * old) / 100) * 0.1))}.</>}
               </>,
               <>
-                Fällt {p.name} um 10&nbsp;%, verliert das Portfolio etwa <b>{money(p.amount * 0.1)}</b>. Vor einem Monat wären es {money(Math.round(((s.previousTotal * old) / 100) * 0.1))} gewesen.
+                Fällt {p.name} um 10&nbsp;%, verliert das Portfolio etwa <b>{money(p.amount * 0.1)}</b>.
+                {Math.abs(change) >= 0.5 && <> Vor einem Monat wären es {money(Math.round(((s.previousTotal * old) / 100) * 0.1))} gewesen.</>}
               </>
             )}
           </p>
@@ -167,7 +186,7 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
               {t('Change limit', 'Limit ändern')}
             </button>
             {!limitChanged && (
-              <button type="button" className="ad-text" onClick={onKeep}>
+              <button type="button" className="ad-secondary" onClick={onKeep}>
                 {t('Keep as is, no trades', 'So lassen, keine Trades')}
               </button>
             )}
@@ -202,9 +221,10 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
               e.preventDefault()
               const n = Number(raw)
               if (n > 0 && n <= 100) {
-                if (i === 0) onLimit(n)
+                if (i === 0) onLimit(n, reason ?? undefined)
                 else onNorth?.(n)
                 setEditing(false)
+                setReason(null)
               }
             }}
           >
@@ -212,6 +232,26 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
               {t('Your limit for ', 'Dein Limit für ')}
               {p.name}, %<input autoFocus required type="number" min=".1" max="100" step=".1" value={raw} onChange={(e) => setRaw(e.target.value)} />
             </label>
+            {i === 0 && (
+              <>
+                {Number(raw) > startLimit && Number(raw) > value && (
+                  <p className="atlas-form-note">
+                    {t(
+                      'A higher limit removes the warning, but ' + p.name + ' stays at ' + pc(value) + ' of the portfolio.',
+                      'Ein höheres Limit entfernt die Warnung, aber ' + p.name + ' bleibt bei ' + pc(value) + ' des Portfolios.'
+                    )}
+                  </p>
+                )}
+                <fieldset className="atlas-reasons">
+                  <legend>{t('Why are you changing it? · optional', 'Warum änderst du es? · freiwillig')}</legend>
+                  {(Object.keys(limitReasons) as LimitReason[]).map((key) => (
+                    <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(reason === key ? null : key)}>
+                      {limitReasons[key]}
+                    </button>
+                  ))}
+                </fieldset>
+              </>
+            )}
             <button type="submit">{t('Save limit', 'Limit speichern')}</button>
           </form>
         )}

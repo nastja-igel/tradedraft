@@ -45,8 +45,8 @@ const conditionAdvice: Record<Condition, [string, string]> = {
   percent: [
     t('Does a number help, or lull people into accepting?', 'Hilft eine Zahl oder verleitet sie zum Annehmen?'),
     t(
-      'Watch for flawed ideas accepted unchanged: a precise-looking 78% may make people check less.' + singleGroup,
-      'Achte auf fehlerhafte Ideen, die unverändert angenommen werden: Präzise wirkende 78 % können das Prüfen bremsen.' + singleGroup
+      'Watch for flawed ideas accepted unchanged: a precise-looking 80% may make people check less.' + singleGroup,
+      'Achte auf fehlerhafte Ideen, die unverändert angenommen werden: Präzise wirkende 80 % können das Prüfen bremsen.' + singleGroup
     )
   ],
   frequency: [
@@ -88,7 +88,7 @@ function Miniature({variant}: {variant: HintMode}) {
     case 'percent':
       return (
         <div className="mini mini-percent">
-          <b>78%</b>
+          <b>80%</b>
           <span>
             <i />
           </span>

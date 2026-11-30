@@ -330,6 +330,10 @@ button.demo {
   min-width: 70px;
   text-align: right;
 }
+.hint-limits {
+  border-left: 3px solid var(--gold, #e2b85c);
+  padding-left: 10px;
+}
 .hint-source {
   font-size: 13px !important;
   color: var(--muted) !important;

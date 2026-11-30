@@ -77,8 +77,8 @@ export function Start() {
           <b>{t('Run a study session', 'Studiensitzung starten')}</b>
           <span>
             {t(
-              'Enter a participant code and hand the device over: a short briefing, then 12 tasks in an assigned order, about 15 minutes.',
-              'Code eingeben und das Gerät weitergeben: eine kurze Einführung, dann 12 Aufgaben in fester Reihenfolge, etwa 15 Minuten.'
+              'Choose the condition, then hand the device over: the participant enters their code, gives consent and does 12 tasks, about 15 minutes.',
+              'Bedingung wählen, dann das Gerät weitergeben: Die Person gibt ihren Code ein, willigt ein und löst 12 Aufgaben, etwa 15 Minuten.'
             )}
           </span>
         </a>

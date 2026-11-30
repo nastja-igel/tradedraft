@@ -2,7 +2,7 @@ import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react
 import {createRoot} from 'react-dom/client'
 import {lang, money, num, pc, pp, t as tx} from '../config/i18n'
 import {entryMode, hintMode, participant, scenario as s, type Trade} from '../config/scenario'
-import {AtlasLimit, returnSale} from './AtlasLimit'
+import {AtlasLimit, type LimitReason, returnSale} from './AtlasLimit'
 import {buildRecord, downloadRecord} from './export'
 import {Portfolios} from './Portfolios'
 import './style.css'
@@ -65,7 +65,7 @@ function Portfolio({
   fromNotice
 }: {
   fromNotice: boolean
-  onAtlas: (value: number) => void
+  onAtlas: (value: number, reason?: LimitReason) => void
   onCompare: () => void
   onKeep: () => void
   onLimitDone: () => void
@@ -257,7 +257,16 @@ function TradeCard({trade, d, onChoice, editing, onEdit, cash}: {trade: Trade; d
             {trade.kind} · {direction(trade)}
           </small>
         </div>
-        <strong>{money(Math.abs(trade.delta))}</strong>
+        {/* After a changed amount the header shows both, so the AI amount is never mistaken for the order. */}
+        {d?.action === 'edit' ? (
+          <strong className="amount-changed">
+            <span className="sr-only">{tx('AI amount ', 'KI-Betrag ')}</span>
+            <s>{money(Math.abs(trade.delta))}</s>
+            <span className="sr-only">{tx(', your amount ', ', dein Betrag ')}</span> {money(d.amount)}
+          </strong>
+        ) : (
+          <strong>{money(Math.abs(trade.delta))}</strong>
+        )}
       </div>
       <div className="stats">
         <Stat label={tx('Now', 'Jetzt')} value={share(trade.holding)} />
@@ -493,12 +502,13 @@ function App() {
     go(0)
     history.replaceState({fromNotice: notice}, '', location.href)
   }
+  // Starting over asks in place, not with a browser dialog: it reads the same on every device and in embedded browsers.
+  const [askReset, setAskReset] = useState(false)
   function reset() {
-    if (confirm(tx('Start over? The current journal will be replaced.', 'Neu beginnen? Das aktuelle Journal wird ersetzt.'))) {
-      setDraft(fresh())
-      setRoute('portfolios')
-      history.replaceState(null, '', '#portfolios')
-    }
+    setAskReset(false)
+    setDraft(fresh())
+    setRoute('portfolios')
+    history.replaceState(null, '', '#portfolios')
   }
   function confirmChoice() {
     setDraft((d) => withEvent({...d, done: true, outcome: 'trades', max: stages.length - 1}, 'confirm', String(orders)))
@@ -555,7 +565,15 @@ function App() {
       </header>
       {demo && <DemoSheet close={() => setDemo(false)} />}
       {home ? (
-        <Portfolios open={openPortfolio} seen={!!draft.hintSeen} dismiss={() => setDraft((d) => ({...d, hintSeen: true}))} hasJournal={draft.done} openJournal={() => go(4)} />
+        <Portfolios
+          open={openPortfolio}
+          seen={!!draft.hintSeen}
+          dismiss={() => setDraft((d) => ({...d, hintSeen: true}))}
+          hasJournal={draft.done}
+          openJournal={() => go(4)}
+          reminders={draft.done ? trades.filter((trade) => c[trade.id]?.action === 'later').map((trade) => trade.name) : []}
+          decidedAt={[...(draft.events ?? [])].reverse().find((e) => e.type === 'confirm')?.t}
+        />
       ) : (
         <>
           <div className="screen" id="screen" tabIndex={-1} ref={screen}>
@@ -582,7 +600,7 @@ function App() {
             {page === 0 && (
               <Portfolio
                 fromNotice={fromNotice}
-                onAtlas={(atlasLimit) => setDraft((d) => withEvent({...d, atlasLimit}, 'limit', 'atlas:' + atlasLimit))}
+                onAtlas={(atlasLimit, reason) => setDraft((d) => withEvent({...d, atlasLimit}, 'limit', 'atlas:' + atlasLimit + (reason ? ':' + reason : '')))}
                 onCompare={() => go(draft.done ? 4 : 1)}
                 onKeep={() => finishWithout('keep')}
                 onLimitDone={() => finishWithout('limit')}
@@ -609,13 +627,27 @@ function App() {
             )}
             {page === 1 && !gate && (
               <section className="card">
+                {/* The orders in euros first: what would actually happen, before the effect on the shares. */}
+                <h2>{tx('Trades in the idea', 'Trades in der Idee')}</h2>
+                <ul className="idea-trades">
+                  {trades.map((trade) => (
+                    <li key={trade.id}>
+                      <span>
+                        {direction(trade)} {trade.name}
+                      </span>
+                      <b>{money(Math.abs(trade.delta))}</b>
+                    </li>
+                  ))}
+                </ul>
                 <h2>{tx('Shares in the portfolio', 'Anteile im Portfolio')}</h2>
+                {/* The limit sits next to the result in every variant: it is the check the idea has to pass. */}
                 <table className="idea-compare">
                   <thead>
                     <tr>
                       <th scope="col">{tx('Asset', 'Position')}</th>
-                      <th scope="col">{tx('Without trades', 'Ohne Trades')}</th>
+                      <th scope="col">{tx('Now', 'Jetzt')}</th>
                       <th scope="col">{tx('With AI idea', 'Mit KI-Idee')}</th>
+                      <th scope="col">{tx('Limit', 'Limit')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -626,6 +658,7 @@ function App() {
                         </th>
                         <td>{share(trade.holding)}</td>
                         <td>{share(trade.holding + trade.delta)}</td>
+                        <td>{trade.limit === null ? '—' : pc(trade.limit)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -637,17 +670,17 @@ function App() {
                     'Berechnet mit aktuellen Übungskursen. Du kannst einzelne Trades auswählen oder das Portfolio unverändert lassen.'
                   )}
                 </p>
+                {/* The shortcut only pre-fills the Atlas amount. The ETF trades stay undecided, so no choice is
+                    recorded that the investor did not make, and every trade still passes the choice screen. */}
                 <button
                   type="button"
                   className="text-action"
                   onClick={() => {
-                    const choices: Draft['choices'] = {}
-                    for (const trade of trades) choices[trade.id] = trade.id === 'atlas' ? {action: 'edit', amount: returnSale} : {action: 'reject', amount: 0}
-                    setDraft((d) => withEvent({...d, choices}, 'shortcut', 'return16'))
-                    go(3)
+                    setDraft((d) => withEvent({...d, choices: {...d.choices, atlas: {action: 'edit', amount: returnSale}}}, 'shortcut', 'return16'))
+                    go(2)
                   }}
                 >
-                  {tx('Check a return to ' + pc(16) + ' · sell ' + money(returnSale), 'Rückkehr zu ' + pc(16) + ' prüfen · Verkauf für ' + money(returnSale))}
+                  {tx('Start from a return to ' + pc(16) + ' · sell ' + money(returnSale), 'Mit einer Rückkehr zu ' + pc(16) + ' beginnen · Verkauf für ' + money(returnSale))}
                 </button>
               </section>
             )}
@@ -680,7 +713,10 @@ function App() {
                 </div>
               </>
             )}
+            {/* Journal: the result always comes first, then the questions about it, in every kind of run. */}
             {page === 4 && tradeRun && !draft.own && <JournalSummary trades={trades} c={c} />}
+            {page === 4 && draft.own && tradeRun && <ChangeCard own={draft.own} trades={trades} c={c} />}
+            {page === 4 && !tradeRun && <OutcomeCard outcome={draft.outcome as 'keep' | 'limit'} atlas={trades[0]} aiSeen={(draft.events ?? []).some((e) => e.type === 'view' && e.key === 'idea')} />}
             {page === 4 && participant && draft.post && (
               <section className="card study-end">
                 <h2>{tx('Thank you, that’s all', 'Danke, das war’s')}</h2>
@@ -692,8 +728,6 @@ function App() {
             )}
             {page === 4 &&
               (draft.post ? <AuthorshipSummary a={draft.post} /> : <AuthorshipForm onSubmit={(post) => setDraft((d) => withEvent({...d, post}, 'authorship', post.guides.join('+') + ':' + post.ownership))} />)}
-            {page === 4 && draft.own && tradeRun && <ChangeCard own={draft.own} trades={trades} c={c} />}
-            {page === 4 && !tradeRun && <OutcomeCard outcome={draft.outcome as 'keep' | 'limit'} atlas={trades[0]} aiSeen={(draft.events ?? []).some((e) => e.type === 'view' && e.key === 'idea')} />}
             {page >= 3 && tradeRun && (
               <>
                 <div className="cards">
@@ -731,18 +765,34 @@ function App() {
                   {tx('Change choice', 'Auswahl ändern')}
                 </button>
               )}
+              {/* Saying no to the whole idea is one tap away, not only via the back arrow. */}
+              {page === 1 && !draft.done && (
+                <button type="button" className="text-action" onClick={() => finishWithout('keep')}>
+                  {tx('Keep as is, no trades', 'So lassen, keine Trades')}
+                </button>
+              )}
+              {page === 4 && askReset && (
+                <p className="dock-ask" role="alert">
+                  {tx('Start over? This journal will be replaced.', 'Neu beginnen? Dieses Journal wird ersetzt.')}
+                </p>
+              )}
+              {page === 4 && askReset && (
+                <button type="button" className="text-action" onClick={() => setAskReset(false)}>
+                  {tx('Cancel', 'Abbrechen')}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn primary"
                 disabled={page === 2 && (!ready || !!editor)}
                 onClick={() => {
-                  if (page === 4) reset()
+                  if (page === 4) askReset ? reset() : setAskReset(true)
                   else if (draft.done) go(4)
                   else if (page === 3) confirmChoice()
                   else go(page + 1)
                 }}
               >
-                {actions[page]}
+                {page === 4 && askReset ? tx('Yes, start over', 'Ja, neu beginnen') : actions[page]}
               </button>
             </footer>
           )}

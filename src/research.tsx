@@ -12,14 +12,15 @@ export {readAuthorship, readEvents, readOwn} from './research-data'
 export const ownLabels: Record<OwnChoice, string> = {
   keep: t('Keep as is', 'So lassen'),
   sell: t('Sell part of Atlas', 'Einen Teil von Atlas verkaufen'),
-  rebalance: t('Sell part and buy ETFs', 'Teil verkaufen und ETFs kaufen'),
+  rebalance: t('Sell part of Atlas and reinvest', 'Einen Teil von Atlas verkaufen und neu anlegen'),
   unsure: t('Not sure yet', 'Noch unsicher')
 }
+// Neutral on purpose: no option may describe the AI idea before it is shown, or "matches the plan" is inflated.
 const ownHints: Record<OwnChoice, string> = {
   keep: t('No selling, no buying', 'Nichts verkaufen, nichts kaufen'),
-  sell: t('The money stays in the portfolio', 'Das Geld bleibt im Portfolio'),
-  rebalance: t('Split the amount between ETFs you already hold', 'Den Betrag auf ETFs verteilen, die du schon hast'),
-  unsure: t('See what the AI suggests first', 'Erst sehen, was die KI vorschlägt')
+  sell: t('Keep the money as cash', 'Das Geld als Guthaben behalten'),
+  rebalance: t('Put the money into other investments', 'Das Geld in andere Anlagen stecken'),
+  unsure: t('I would need more information', 'Ich bräuchte mehr Informationen')
 }
 export const guideLabels: Record<Guide, string> = {
   own: t('My own analysis', 'Meine eigene Analyse'),
@@ -190,9 +191,10 @@ export function AuthorshipSummary({a}: {a: Authorship}) {
 }
 
 /* How the AI idea is presented. The AI is scripted (Wizard of Oz): the confidence is the same
-   in every task, sound or flawed — 78% ≈ "8 of 10" ≈ "fairly confident" — so every variant carries
-   the same message in a different format. Used by the explore prototype and the study tasks. */
-export const scriptedConfidence = 78
+   in every task, sound or flawed — 80% = "8 of 10" ≈ "fairly confident" — and all three formats make
+   the same claim (every position within its limit for three months), so only the format differs.
+   Used by the explore prototype and the study tasks. */
+export const scriptedConfidence = 80
 export type HintRow = {name: string; now: number; after: number; limit: number | null}
 export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; why: string; rows: HintRow[]; source: string; onLayer: (layer: number) => void}) {
   const [open, setOpen] = useState(0)
@@ -200,9 +202,15 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
   if (mode === 'words' || mode === 'percent' || mode === 'frequency') {
     const text =
       mode === 'words'
-        ? t('The AI is fairly confident in this idea.', 'Die KI ist sich bei dieser Idee ziemlich sicher.')
+        ? t(
+            'The AI is fairly confident that with this idea every position stays within its limit for the next three months.',
+            'Die KI ist sich ziemlich sicher, dass mit dieser Idee jede Position in den nächsten drei Monaten im Limit bleibt.'
+          )
         : mode === 'percent'
-          ? t('AI confidence: ' + pc(scriptedConfidence), 'Sicherheit der KI: ' + pc(scriptedConfidence))
+          ? t(
+              'AI confidence: ' + pc(scriptedConfidence) + ' that with this idea every position stays within its limit for the next three months.',
+              'Sicherheit der KI: ' + pc(scriptedConfidence) + ', dass mit dieser Idee jede Position in den nächsten drei Monaten im Limit bleibt.'
+            )
           : t(
               'In 8 of 10 similar portfolios, ideas like this kept every position within its limit for the next three months.',
               'In 8 von 10 ähnlichen Portfolios hielten solche Ideen in den folgenden drei Monaten jede Position im Limit.'
@@ -243,10 +251,24 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
       )}
       {open === 1 && (
         <button type="button" className="text-action" onClick={() => reveal(2)}>
-          {t('Show the data used', 'Verwendete Daten zeigen')}
+          {t('What could the AI miss?', 'Was könnte die KI übersehen?')}
         </button>
       )}
+      {/* Layer 2: the limits of the AI, the same text in every task, sound or flawed. */}
       {open >= 2 && (
+        <p className="hint-limits">
+          {t(
+            'The AI sees only this portfolio, the limits set in this app and the prices in its data. It does not know your other savings, taxes or plans, or news after its last price update. Check the price date and every limit before you decide.',
+            'Die KI sieht nur dieses Portfolio, die Limits in dieser App und die Kurse in ihren Daten. Sie kennt weder deine anderen Ersparnisse, Steuern oder Pläne noch Nachrichten nach dem letzten Kursstand. Prüfe vor der Entscheidung das Kursdatum und jedes Limit.'
+          )}
+        </p>
+      )}
+      {open === 2 && (
+        <button type="button" className="text-action" onClick={() => reveal(3)}>
+          {t('Show the data and source', 'Daten und Quelle zeigen')}
+        </button>
+      )}
+      {open >= 3 && (
         <ul className="hint-data">
           {rows.map((row) => (
             <li key={row.name}>
@@ -258,11 +280,6 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
             </li>
           ))}
         </ul>
-      )}
-      {open === 2 && (
-        <button type="button" className="text-action" onClick={() => reveal(3)}>
-          {t('Show the source', 'Quelle zeigen')}
-        </button>
       )}
       {open >= 3 && <p className="hint-source">{source}</p>}
     </section>
@@ -278,9 +295,9 @@ export const entryLabels = {
 export const hintLabels: Record<HintMode, [string, string]> = {
   'ai-first': [t('Base idea', 'Basisidee'), t('The AI idea appears right after “See options”', 'Die KI-Idee erscheint direkt nach „Optionen ansehen“')],
   words: [t('Confidence in words', 'Sicherheit in Worten'), t('“The AI is fairly confident”', '„Die KI ist sich ziemlich sicher“')],
-  percent: [t('Confidence as a percentage', 'Sicherheit in Prozent'), t('“AI confidence: 78%”', '„Sicherheit der KI: 78 %“')],
+  percent: [t('Confidence as a percentage', 'Sicherheit in Prozent'), t('“AI confidence: 80%”', '„Sicherheit der KI: 80 %“')],
   frequency: [t('Confidence as frequency', 'Sicherheit als Häufigkeit'), t('“In 8 of 10 similar portfolios…”', '„In 8 von 10 ähnlichen Portfolios …“')],
-  layered: [t('Layered explanation', 'Erklärung in Ebenen'), t('Why? → data used → source, opened one at a time', 'Warum? → Daten → Quelle, Ebene für Ebene')],
+  layered: [t('Layered explanation', 'Erklärung in Ebenen'), t('Why? → what the AI could miss → data and source, opened one at a time', 'Warum? → was die KI übersehen könnte → Daten und Quelle, Ebene für Ebene')],
   'own-first': [
     t('Decide first', 'Erst selbst entscheiden'),
     t('The investor picks an action and rates their confidence, then sees the AI idea', 'Die Person wählt eine Aktion und schätzt ihre Sicherheit ein, dann sieht sie die KI-Idee')

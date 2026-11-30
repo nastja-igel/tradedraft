@@ -408,3 +408,42 @@
     height: calc(100dvh - 112px);
   }
 }
+
+/* Changing the Atlas limit: what a higher limit does, and an optional reason */
+.atlas-form-note {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f0c36a;
+  margin: 0 0 10px;
+}
+.atlas-reasons {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.atlas-reasons legend {
+  font-size: 12px;
+  color: #b4c2bf;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.atlas-form .atlas-reasons button {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 4px 11px;
+  background: transparent;
+}
+.atlas-form .atlas-reasons button[aria-pressed="true"] {
+  background: #2f4a3c;
+  border-color: #86d9ad;
+}
+.atlas-form > button[type="submit"] {
+  width: 100%;
+  background: #c3f9de;
+  color: #122b20;
+  border-color: #c3f9de;
+  font-weight: 650;
+}

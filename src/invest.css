@@ -168,6 +168,26 @@
   padding: 10px 5px 0 13px;
   animation: none;
 }
+.dock-ask {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.reminder {
+  margin-top: 14px;
+  border-left: 3px solid #e2b85c;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.reminder small {
+  color: #e2c98d;
+  font-size: 12px;
+}
+.reminder .event-link {
+  justify-self: start;
+}
 .event-copy small {
   color: #b7c9be;
   font-size: 12px;
@@ -269,6 +289,30 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
+}
+.amount-changed {
+  white-space: nowrap;
+}
+.amount-changed s {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.85em;
+  margin-right: 4px;
+}
+.idea-trades {
+  list-style: none;
+  margin: 10px 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.idea-trades li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
 .idea-compare {
   width: 100%;

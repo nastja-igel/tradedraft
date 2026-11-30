@@ -1,15 +1,45 @@
 import {useState} from 'react'
-import {money, pc, t} from '../config/i18n'
+import {lang, money, pc, t} from '../config/i18n'
 import {previousShares, reserve, scenario} from '../config/scenario'
 import {PortfolioHistory} from './PortfolioHistory'
 
 export const drift = {previous: previousShares[0], current: (scenario.trades[0].holding * 100) / scenario.total}
 
-export function Portfolios({open, seen, dismiss, hasJournal, openJournal}: {open: (fromNotice: boolean) => void; seen: boolean; dismiss: () => void; hasJournal: boolean; openJournal: () => void}) {
+const atlasLimit = scenario.trades[0].limit as number
+const remindOn = (from: number) => new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-IE', {day: 'numeric', month: 'long'}).format(from + 7 * 864e5)
+
+export function Portfolios({
+  open,
+  seen,
+  dismiss,
+  hasJournal,
+  openJournal,
+  reminders = [],
+  decidedAt = Date.now()
+}: {
+  open: (fromNotice: boolean) => void
+  seen: boolean
+  dismiss: () => void
+  hasJournal: boolean
+  openJournal: () => void
+  /** Trades the investor chose to be reminded about: "Remind me in 7 days" has to lead somewhere. */
+  reminders?: string[]
+  /** When the run was confirmed; the reminder falls seven days later. */
+  decidedAt?: number
+}) {
   const [expanded, setExpanded] = useState(false)
   return (
     <div className="screen hub">
       <h1>{t('My portfolios', 'Meine Portfolios')}</h1>
+      {reminders.length > 0 && (
+        <aside className="card reminder" aria-label={t('Reminder', 'Erinnerung')}>
+          <small>{t('Reminder · ' + remindOn(decidedAt), 'Erinnerung · ' + remindOn(decidedAt))}</small>
+          <p>{t('Decide again on: ', 'Erneut entscheiden über: ') + reminders.join(', ')}</p>
+          <button type="button" className="event-link" onClick={openJournal}>
+            {t('Open the journal', 'Journal öffnen')}
+          </button>
+        </aside>
+      )}
       <PortfolioHistory />
       <div className="card portfolio-list">
         <button type="button" className="portfolio-item" onClick={() => open(false)}>
@@ -29,8 +59,8 @@ export function Portfolios({open, seen, dismiss, hasJournal, openJournal}: {open
               <small>{t('Share change', 'Anteil verändert')}</small>
               <p id="event-title">
                 {t(
-                  'Atlas grew from ' + pc(drift.previous) + ' to ' + pc(drift.current) + ' of the portfolio this month.',
-                  'Atlas ist diesen Monat von ' + pc(drift.previous) + ' auf ' + pc(drift.current) + ' des Portfolios gestiegen.'
+                  'Atlas grew from ' + pc(drift.previous) + ' to ' + pc(drift.current) + ' of the portfolio this month. Your limit is ' + pc(atlasLimit) + '.',
+                  'Atlas ist diesen Monat von ' + pc(drift.previous) + ' auf ' + pc(drift.current) + ' des Portfolios gestiegen. Dein Limit liegt bei ' + pc(atlasLimit) + '.'
                 )}
               </p>
               <button type="button" className="event-link" onClick={() => open(true)}>
