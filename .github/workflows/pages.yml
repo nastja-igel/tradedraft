@@ -22,8 +22,12 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      # Runs before the build so the site address is known: the build writes it into og:image.
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm run build
-      - uses: actions/configure-pages@v5
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

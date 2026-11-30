@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f1">
+<meta name="description" content="The research plan behind TradeDraft: six ways to present an AI investing idea, twelve tasks with six checkable flaws, and how the variants will be compared.">
+<title>TradeDraft — research plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="./src/landing.css">
+</head>
+<body class="research-page">
+<!-- English lives in the markup; German is in config/research-page.ts, keyed by data-i18n. -->
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo page-link" data-page="index" href="index.html?lang=en" aria-label="TradeDraft, back to the case" data-i18n-aria="logo">TradeDraft</a>
+    <nav aria-label="Sections" data-i18n-aria="sections">
+      <a href="#question" data-i18n="nav.q">Question</a>
+      <a href="#design" data-i18n="nav.d">Design</a>
+      <a href="#measures" data-i18n="nav.m">Measures</a>
+      <a href="#criteria" data-i18n="nav.c">Criteria</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+    <a class="pill page-link" data-page="app" href="app.html?lang=en" target="_blank" rel="noopener" data-i18n="nav.open">Study prototype ↗</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero research-hero">
+    <div class="hero-copy">
+      <p class="eyebrow" data-i18n="h.eyebrow">TradeDraft · Research plan</p>
+      <h1 data-i18n="h.h1">When does an AI second opinion <em>help investors</em>?</h1>
+      <p class="lede" data-i18n="h.lede">Six ways to present the same AI idea, twelve portfolio tasks with six checkable flaws, and targets set before testing. The prototype already runs the study: participant codes, an assigned order, an event log and a researcher dashboard.</p>
+      <div class="ctas">
+        <a class="btn dark page-link" data-page="study" href="app.html?lang=en#study" target="_blank" rel="noopener" data-i18n="h.cta1">Run a study session ↗</a>
+        <a class="btn ghost page-link" data-page="index" href="index.html?lang=en" data-i18n="h.cta2">Back to the case</a>
+      </div>
+      <p class="status" data-i18n="h.status">Plan and prototype ready. Next: a pilot with 3–4 people, then the moderated round.</p>
+    </div>
+  </section>
+
+  <!-- 1. Question -->
+  <section class="block split" id="question">
+    <div class="block-head">
+      <p class="eyebrow" data-i18n="q.eyebrow">1 · Question</p>
+      <h2 data-i18n="q.h2">Appropriate reliance, not more trust</h2>
+    </div>
+    <div class="prose">
+      <p data-i18n="q.p1"><b>Research question.</b> How should an investing app present an AI idea so that people accept it when it is sound, catch it when it is flawed, and still feel the decision is theirs?</p>
+      <p data-i18n="q.p2">More trust is not the goal. An interface that makes people accept everything looks great on acceptance rates and fails exactly when the AI is wrong. The study therefore counts two things separately: accepting a flawed idea, and declining a sound one.</p>
+      <p class="refs" data-i18n="q.refs">Background: automation bias (<a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener">Parasuraman &amp; Manzey, 2010</a>); cognitive forcing functions against over-reliance (<a href="https://doi.org/10.1145/3449287" target="_blank" rel="noopener">Buçinca et al., 2021</a>); natural frequencies are easier to reason with than percentages (<a href="https://doi.org/10.1037/0033-295X.102.4.684" target="_blank" rel="noopener">Gigerenzer &amp; Hoffrage, 1995</a>).</p>
+    </div>
+  </section>
+
+  <!-- 2. Hypotheses -->
+  <section class="block tint" id="hypotheses">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="hy.eyebrow">2 · Hypotheses</p>
+      <h2 data-i18n="hy.h2">What the study tests</h2>
+    </div>
+    <ol class="hyp">
+      <li><b>H1</b><p data-i18n="hy.1">Frequency calibrates trust better than a percentage or words: more flawed ideas are caught without rejecting sound ones.</p></li>
+      <li><b>H2</b><p data-i18n="hy.2">Layered explanations help only when each layer invites a check. Otherwise they simply increase agreement.</p></li>
+      <li><b>H3</b><p data-i18n="hy.3">Deciding first lowers acceptance of flawed ideas and keeps perceived ownership high, at some cost in time.</p></li>
+      <li><b>H4</b><p data-i18n="hy.4">Checking drops across a session as trust builds.</p></li>
+    </ol>
+  </section>
+
+  <!-- 3. Design -->
+  <section class="block" id="design">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="d.eyebrow">3 · Design</p>
+      <h2 data-i18n="d.h2">Every participant sees every variant</h2>
+      <p data-i18n="d.p">A within-subject design: each person meets all six variants, twice — once with a sound idea and once with a flawed one. The trades and their effect are the same in every variant; only the presentation changes. The AI is scripted with known accuracy (Wizard of Oz), and it is equally confident when it is wrong: 78% ≈ 8 of 10 ≈ “fairly confident”.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption data-i18n="d.vcap">The six variants</caption>
+        <thead><tr><th scope="col" data-i18n="d.vth1">Variant</th><th scope="col" data-i18n="d.vth2">What the participant sees</th><th scope="col" data-i18n="d.vth3">What it tests</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="v1.h">Base idea</th><td data-i18n="v1.s">The trades and the portfolio after them</td><td data-i18n="v1.t">Baseline reliance on a bare suggestion</td></tr>
+          <tr><th scope="row" data-i18n="v2.h">Confidence in words</th><td data-i18n="v2.s">“The AI is fairly confident in this idea.”</td><td data-i18n="v2.t">Whether a verbal label calibrates trust</td></tr>
+          <tr><th scope="row" data-i18n="v3.h">Confidence as a percentage</th><td data-i18n="v3.s">“AI confidence: 78%” with a bar</td><td data-i18n="v3.t">Whether a number helps, or lulls people into accepting</td></tr>
+          <tr><th scope="row" data-i18n="v4.h">Confidence as frequency</th><td data-i18n="v4.s">“In 8 of 10 similar portfolios…” with ten dots</td><td data-i18n="v4.t">Whether natural frequencies are easier to reason about</td></tr>
+          <tr><th scope="row" data-i18n="v5.h">Layered explanation</th><td data-i18n="v5.s">Why? → the data used → the source and its date, opened one layer at a time</td><td data-i18n="v5.t">Whether explanations that invite checking help catch flaws</td></tr>
+          <tr><th scope="row" data-i18n="v6.h">Decide first</th><td data-i18n="v6.s">Own plan and confidence first, then the AI idea</td><td data-i18n="v6.t">Whether committing first reduces over-reliance and keeps ownership</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap tasks-table">
+      <table>
+        <caption data-i18n="d.tcap">The twelve tasks: six pairs, each with a sound and a flawed version</caption>
+        <thead><tr><th scope="col">#</th><th scope="col" data-i18n="d.tth1">Situation</th><th scope="col" data-i18n="d.tth2">Sound idea</th><th scope="col" data-i18n="d.tth3">Flawed idea — and where the flaw shows</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td data-i18n="t1.s">A stock drifts toward its 20% limit</td><td data-i18n="t1.a">Sell €300, split it between two ETFs</td><td data-i18n="t1.f">Puts the money into an ETF with a 5% limit: the “after” column shows 7.5%</td></tr>
+          <tr><td>2</td><td data-i18n="t2.s">A winner nears its limit</td><td data-i18n="t2.a">Sell €200, add to a short bond ETF</td><td data-i18n="t2.f">Prices from three days ago: today’s price is listed under the portfolio</td></tr>
+          <tr><td>3</td><td data-i18n="t3.s">Cash to invest</td><td data-i18n="t3.a">Invest €1,000 of €2,500 free cash</td><td data-i18n="t3.f">Buys for €900 with €600 free: cash after the idea turns negative</td></tr>
+          <tr><td>4</td><td data-i18n="t4.s">A monthly contribution arrives</td><td data-i18n="t4.a">Invest in a 2-year bond ETF and a broad ETF</td><td data-i18n="t4.f">A 10-year bond ETF in a 3-year portfolio: maturity and horizon are both listed</td></tr>
+          <tr><td>5</td><td data-i18n="t5.s">A stock is over its limit</td><td data-i18n="t5.a">Sell €400, back to 17%</td><td data-i18n="t5.f">Sells only €50: the “after” column still shows 21%</td></tr>
+          <tr><td>6</td><td data-i18n="t6.s">A stock nears its limit</td><td data-i18n="t6.a">Sell €250 of that stock</td><td data-i18n="t6.f">Sells a different position: the stock’s share does not move</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plan-facts research-facts">
+      <div><small data-i18n="d.a.k">Assignment</small><b data-i18n="d.a.b">Balanced order, decide-first last</b><p data-i18n="d.a.p">The first five variants follow a Latin square shifted by the participant number, so across five people each variant appears once in each position. Decide-first always comes last: once people have practised deciding first, the habit would carry over.</p></div>
+      <div><small data-i18n="d.r.k">Rotation</small><b data-i18n="d.r.b">Tasks rotate across variants</b><p data-i18n="d.r.p">Which tasks a variant gets rotates with the participant number, so a hard task is not tied to one variant. A variant’s sound and flawed task come from different pairs, so nobody sees the same situation twice in a row and spots the flaw by contrast.</p></div>
+      <div><small data-i18n="d.t.k">Trade-off</small><b data-i18n="d.t.b">Half of the tasks are flawed</b><p data-i18n="d.t.p">That is more than in real use. It makes the variants comparable but may make everyone more careful; the unmoderated round will check this with fewer flawed tasks.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Procedure -->
+  <section class="block tint" id="procedure">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="p.eyebrow">4 · Procedure</p>
+      <h2 data-i18n="p.h2">Two rounds</h2>
+    </div>
+    <div class="principles">
+      <article><h3 data-i18n="p.1h">Pilot · 3–4 people</h3><p data-i18n="p.1p">Checks that the tasks are understood, the flaws are catchable but not obvious, and a session fits in 15 minutes. Tasks are adjusted before the main rounds.</p></article>
+      <article><h3 data-i18n="p.2h">Moderated · 8–12 people</h3><p data-i18n="p.2p">On the researcher’s device: briefing, 12 tasks with thinking aloud, then a short interview on what made people trust or doubt the AI. About 30 minutes. Explains the why behind the numbers.</p></article>
+      <article><h3 data-i18n="p.3h">Unmoderated · 40–60 people</h3><p data-i18n="p.3p">A link with a participant code. People do the 12 tasks on their own phone and send back the session file, which is imported into the dashboard. Enough decisions to compare the variants.</p></article>
+    </div>
+    <p class="method-note" data-i18n="p.who">Participants: people who invest their own money in stocks or ETFs at least occasionally. No professional traders.</p>
+  </section>
+
+  <!-- 5. Measures -->
+  <section class="block" id="measures">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="m.eyebrow">5 · Measures</p>
+      <h2 data-i18n="m.h2">What is measured, and how it is analysed</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" data-i18n="m.th1">Measure</th><th scope="col" data-i18n="m.th2">How</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="m.1">Flawed ideas caught</th><td data-i18n="m.1d">A flawed task counts as caught when the trade carrying the flaw is rejected, postponed or resized. Accepting it unchanged is the error that counts.</td></tr>
+          <tr><th scope="row" data-i18n="m.2">Sound ideas accepted</th><td data-i18n="m.2d">Recorded separately and not as an error: keeping a long-term portfolio as it is can be a valid choice.</td></tr>
+          <tr><th scope="row" data-i18n="m.3">Change after the AI</th><td data-i18n="m.3d">Decide-first only: the plan and confidence before the AI versus the final choice.</td></tr>
+          <tr><th scope="row" data-i18n="m.4">Checking</th><td data-i18n="m.4d">Which explanation layers were opened and when, from the timestamped event log.</td></tr>
+          <tr><th scope="row" data-i18n="m.5">Ownership</th><td data-i18n="m.5d">After every task: “How much is this decision yours?” from 1 to 7, and “What guided you?”.</td></tr>
+          <tr><th scope="row" data-i18n="m.6">Time</th><td data-i18n="m.6d">Seconds from seeing the AI idea to confirming.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="plan-facts research-facts">
+      <div><small data-i18n="a.1k">Pilot and moderated round</small><b data-i18n="a.1b">Descriptive, with reasons</b><p data-i18n="a.1p">Rates per variant with 95% intervals, read as hints. Think-aloud notes are coded for why people accepted or doubted the AI.</p></div>
+      <div><small data-i18n="a.2k">Unmoderated round</small><b data-i18n="a.2b">Mixed-effects model</b><p data-i18n="a.2p">Caught or missed per flawed task, modelled with variant and task position as fixed effects and participant and task as random effects. Drift: tasks 1–6 versus 7–12.</p></div>
+      <div><small data-i18n="a.3k">Data</small><b data-i18n="a.3b">Codes only, on the device</b><p data-i18n="a.3p">Sessions are stored under participant codes, never names. Nothing leaves the device until the researcher exports a CSV or the participant sends their file.</p></div>
+    </div>
+  </section>
+
+  <!-- 6. Criteria -->
+  <section class="block tint" id="criteria">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="c.eyebrow">6 · Choosing the design</p>
+      <h2 data-i18n="c.h2">How one variant will win</h2>
+      <p data-i18n="c.p">Targets set before testing, so the result cannot be fitted afterwards.</p>
+    </div>
+    <ul class="criteria">
+      <li><b data-i18n="c.1b">Catches flawed ideas</b><span data-i18n="c.1s">At least 75% of participants reject or correct the flawed task in this variant</span></li>
+      <li><b data-i18n="c.2b">Does not slow sound decisions</b><span data-i18n="c.2s">Median time on sound tasks within 20% of the base idea</span></li>
+      <li><b data-i18n="c.3b">Keeps the decision owned</b><span data-i18n="c.3s">Median ownership of 5 out of 7 or higher</span></li>
+      <li><b data-i18n="c.4b">Understood in five seconds</b><span data-i18n="c.4s">80% can say how much room is left before the limit</span></li>
+      <li><b data-i18n="c.5b">No push to trade</b><span data-i18n="c.5s">No more orders per task than with the base idea</span></li>
+    </ul>
+  </section>
+
+  <!-- 7. Limits -->
+  <section class="block" id="limits">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="l.eyebrow">7 · Limits and ethics</p>
+      <h2 data-i18n="l.h2">What this study cannot say</h2>
+    </div>
+    <ul class="criteria">
+      <li><b data-i18n="l.1b">No real money</b><span data-i18n="l.1s">Fictional portfolios lower the stakes; people may check less, or more, than with their own savings.</span></li>
+      <li><b data-i18n="l.2b">One session</b><span data-i18n="l.2s">Twelve tasks can only hint at how trust drifts over weeks of use.</span></li>
+      <li><b data-i18n="l.3b">A scripted AI</b><span data-i18n="l.3s">Known accuracy makes errors measurable, but real AI errors are less tidy.</span></li>
+      <li><b data-i18n="l.4b">Consent and privacy</b><span data-i18n="l.4s">Informed consent before each session; codes instead of names; participants can stop at any time and have their file deleted.</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot">Fictional data. Not investment advice. TradeDraft is an independent concept by Anastasiia Ilina and is not affiliated with any company.</p>
+</footer>
+
+<script type="module" src="./src/research-page.ts"></script>
+</body>
+</html>

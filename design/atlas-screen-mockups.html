@@ -1,0 +1,1388 @@
+<title>Экран доли актива</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: светлая подложка-стол, на ней тёмные телефоны как в продукте; сетка 4 → 2 → 1 колонка */
+:root{
+  --bg:#eef1ef; --fg:#141a18; --muted:#5a6561; --line:#d5dbd8; --card:#f8faf9; --accent:#1f7656;
+  --f-display:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  /* Приложение всегда тёмное, как в TradeDraft */
+  --a-bg:#0f1314; --a-s1:#182022; --a-s2:#212a2c; --a-line:#2b3537; --a-fg:#eef3f1; --a-mut:#97a4a0; --a-dim:#64716d;
+  --a-frame:#1c2325;
+  --mint:#a8ecd0; --mint-ink:#0b2a1f; --atlas:#ad98f2; --warn:#f0c36a; --warn-soft:rgba(240,195,106,.13);
+  --bad:#f08a7a; --bad-soft:rgba(240,138,122,.14); --good:#86d9ad; --good-soft:rgba(134,217,173,.12);
+  --seg1:#62716d; --seg2:#4f5c59; --seg3:#3d4846; --seg4:#8a9793;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0e0d; --fg:#e4eae7; --muted:#8f9c97; --line:#232b29; --card:#121716; --accent:#8fe0bf;
+    --a-frame:#2a3335; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0e0d; --fg:#e4eae7; --muted:#8f9c97; --line:#232b29; --card:#121716; --accent:#8fe0bf;
+  --a-frame:#2a3335; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Шапка страницы ---------- */
+.intro{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.intro h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.08}
+.intro p{margin:0;color:var(--muted);font-size:17px;max-width:62ch}
+
+/* ---------- Разбор оригинала ---------- */
+.section{display:flex;flex-direction:column;gap:24px}
+.section-head{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.section-head h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.01em}
+.section-head p{margin:0;color:var(--muted)}
+.audit{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:start}
+.audit figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.audit figure img{border-radius:22px;border:1px solid var(--line);display:block;width:100%}
+.audit figcaption{font-size:13px;color:var(--muted)}
+.issues{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.issues li{padding:16px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.issues .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.issues b{font-family:var(--f-display);font-size:16px;font-weight:700}
+.issues span.t{color:var(--muted);font-size:14px}
+
+/* ---------- Сетка вариантов ---------- */
+.variants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 28px;align-items:start}
+.variant{display:flex;flex-direction:column;gap:18px;min-width:0;align-items:center}
+.v-cap{width:min(344px,100%);display:flex;flex-direction:column;gap:6px}
+.v-cap .letter{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+.v-cap h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.v-cap p{margin:0;color:var(--muted);font-size:14px}
+.v-notes{width:min(344px,100%);display:grid;gap:10px;font-size:13.5px}
+.v-notes div{display:grid;grid-template-columns:72px 1fr;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.v-notes dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.v-notes dd{margin:0}
+.v-notes dl{margin:0;display:contents}
+
+/* ---------- Телефон ---------- */
+.phone{width:min(344px,100%);background:var(--a-bg);color:var(--a-fg);border-radius:36px;border:6px solid var(--a-frame);
+  padding:18px 16px 22px;font-family:var(--f-display);display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 30px 60px -30px rgba(10,20,16,.55)}
+.ap-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.ap-demo{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:#1d3a2f;color:var(--mint)}
+.ap-nav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--a-mut);font-weight:600}
+.ap-nav .chev{font-size:18px;line-height:1;margin-top:-2px}
+.ap-h1{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+.ap-card{background:var(--a-s1);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ap-eyebrow{font-size:12px;color:var(--a-mut);font-weight:600}
+.ap-text{font-size:13.5px;line-height:1.5;color:var(--a-mut);margin:0;font-family:var(--f-body)}
+.ap-text b{color:var(--a-fg);font-weight:600}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;align-self:flex-start}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.neutral{background:var(--a-s2);color:var(--a-fg)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.btn{height:48px;border-radius:14px;font-family:var(--f-display);font-weight:800;font-size:15px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0}
+.btn:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.btn.primary{background:var(--mint);color:var(--mint-ink)}
+.btn.ghost{background:transparent;color:var(--a-fg);border:1px solid var(--a-line)}
+.ai{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:rgba(11,42,31,.14)}
+.btn.ghost .ai{background:var(--a-s2);color:var(--mint)}
+.btns{display:flex;flex-direction:column;gap:8px}
+.ap-row{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 0;border-top:1px solid var(--a-line);font-size:14px;font-weight:700}
+.ap-row span:last-child{color:var(--a-mut);font-size:18px}
+.ap-foot{font-size:11px;color:var(--a-dim);font-family:var(--f-body);margin:0;text-align:center}
+
+/* Состав (полоса) */
+.stack{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden}
+.stack i{display:block;height:100%}
+.s-atlas{background:var(--atlas)} .s-1{background:var(--seg1)} .s-2{background:var(--seg2)} .s-3{background:var(--seg3)} .s-4{background:var(--seg4)}
+details.comp summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+details.comp summary::-webkit-details-marker{display:none}
+details.comp summary:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:8px}
+.comp-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.comp-head .tog{color:var(--a-mut);font-weight:600;font-size:12px;display:flex;gap:4px;align-items:center}
+details.comp[open] .tog .ar{transform:rotate(180deg)}
+.tog .ar{display:inline-block;transition:transform .2s}
+.hold{display:grid;grid-template-columns:10px 1fr auto auto;gap:4px 10px;align-items:center;font-size:13px;padding-top:12px}
+.hold .sw{width:8px;height:8px;border-radius:3px}
+.hold .nm{font-weight:600} .hold .am{color:var(--a-mut);text-align:right} .hold .pc{font-weight:700;text-align:right;min-width:44px}
+
+/* A: шкала лимита */
+.gauge{display:flex;flex-direction:column;gap:10px}
+.g-track{position:relative;height:14px;border-radius:8px;background:var(--a-s2);margin-top:20px}
+.g-over{position:absolute;top:0;bottom:0;left:80%;right:0;border-radius:0 8px 8px 0;
+  background:repeating-linear-gradient(135deg,rgba(240,195,106,.22) 0 3px,transparent 3px 7px)}
+.g-fill{position:absolute;left:0;top:0;bottom:0;width:74%;border-radius:8px;background:var(--atlas)}
+.g-prev{position:absolute;top:-3px;bottom:-3px;left:64%;width:2px;background:rgba(238,243,241,.55);border-radius:2px}
+.g-limit{position:absolute;top:-6px;bottom:-6px;left:80%;width:3px;margin-left:-1px;background:var(--warn);border-radius:2px}
+.g-room{position:absolute;bottom:calc(100% + 6px);left:74%;width:6%;border:1px solid var(--warn);border-bottom:0;height:5px;border-radius:2px 2px 0 0}
+.g-room span{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:var(--warn)}
+.g-scale{position:relative;height:16px;font-size:11px;color:var(--a-dim);font-weight:600}
+.g-scale span{position:absolute;top:0}
+.g-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--a-mut);font-weight:600}
+.g-legend span{display:inline-flex;gap:6px;align-items:center}
+.lg{display:inline-block;border-radius:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--a-s2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.stat small{font-size:11px;color:var(--a-mut);font-weight:600}
+.stat b{font-size:17px;font-weight:800}
+.stat b.w{color:var(--warn)}
+.stat em{font-style:normal;font-size:12px;color:var(--a-mut);font-weight:600}
+
+/* B: динамика */
+.hero-num{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hero-num b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.seg{display:flex;background:var(--a-s2);border-radius:10px;padding:3px;gap:2px;align-self:flex-start}
+.seg button{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--a-mut);padding:4px 12px;border-radius:8px}
+.seg button[aria-pressed="true"]{background:var(--a-bg);color:var(--a-fg)}
+.seg button:focus-visible{outline:2px solid var(--mint)}
+.chart svg{display:block;width:100%;height:auto}
+.why{display:flex;flex-direction:column}
+.why div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 0;border-top:1px solid var(--a-line)}
+.why div:first-child{border-top:0;padding-top:0}
+.why span:first-child{color:var(--a-mut);font-family:var(--f-body)}
+.why b{font-weight:700}
+.why .tot{font-weight:800}
+.why .tot span:first-child{color:var(--a-fg);font-family:var(--f-display);font-weight:700}
+
+/* C: сценарии */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;flex-direction:column;gap:8px;background:var(--a-s1);border:1.5px solid transparent;border-radius:16px;padding:12px 14px;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:has(input:checked){border-color:var(--mint);background:#17241f}
+.opt:has(input:focus-visible){outline:2px solid var(--mint);outline-offset:2px}
+.opt-head{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--a-dim);flex:none;display:grid;place-items:center}
+.opt:has(input:checked) .radio{border-color:var(--mint)}
+.opt:has(input:checked) .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.opt p{margin:0;font-size:12.5px;line-height:1.45;color:var(--a-mut);font-family:var(--f-body);padding-left:28px}
+.opt-res{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding-left:28px;font-size:11.5px;color:var(--a-mut);font-weight:600}
+.mini{position:relative;height:6px;border-radius:4px;background:var(--a-s2)}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--atlas)}
+.mini b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn);left:80%;border-radius:2px}
+.opt-res .v{color:var(--a-fg);font-weight:800;font-size:12.5px}
+.insight{display:flex;align-items:center;gap:12px;background:var(--a-s1);border-radius:14px;padding:10px 12px}
+.insight .mini{flex:1}
+.insight .lbl{font-size:12px;color:var(--a-mut);font-weight:600;white-space:nowrap}
+.insight .val{font-size:13px;font-weight:800;white-space:nowrap}
+
+/* D: кольцо */
+.alert{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--warn-soft);color:var(--a-fg);text-decoration:none}
+.al-ico{width:28px;height:28px;border-radius:9px;background:var(--warn);color:#2b2005;display:grid;place-items:center;font-weight:800;flex:none}
+.alert div{display:flex;flex-direction:column;flex:1;min-width:0}
+.alert b{font-size:13.5px;font-weight:800}
+.alert small{font-size:12px;color:var(--a-mut);font-weight:600}
+.alert .chev{color:var(--a-mut);font-size:18px}
+.donut-wrap{display:grid;place-items:center;position:relative}
+.donut-wrap svg{width:180px;height:180px;display:block}
+.donut-wrap circle.seg-c{transition:opacity .2s, stroke-width .2s}
+.donut-wrap .dim{opacity:.45}
+.d-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:0}
+.d-center b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.d-center span{font-size:12px;color:var(--a-mut);font-weight:600}
+.d-center b.sm{font-size:21px}
+.rows{display:flex;flex-direction:column;gap:2px}
+.rows button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:12px}
+.rows button:focus-visible{outline:2px solid var(--mint)}
+.rows button.on{background:var(--a-s2)}
+.rows .sw{width:9px;height:9px;border-radius:3px}
+.rows .nm{font-size:13.5px;font-weight:700}
+.rows .rt{text-align:right;font-size:13.5px;font-weight:800}
+.rows .sub{grid-column:2/4;display:flex;justify-content:space-between;font-size:11.5px;color:var(--a-mut);font-weight:600}
+.rows .sub .w{color:var(--warn)}
+
+/* A + D: аккордеон */
+.combo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:56px;align-items:start}
+.combo .phone{justify-self:center}
+.combo-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-width:560px}
+.combo-notes li{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:84px 1fr;gap:12px}
+.combo-notes .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:3px}
+.combo-notes b{font-family:var(--f-display);font-size:16px;font-weight:700;display:block}
+.combo-notes span.t{color:var(--muted);font-size:14px}
+button.alert{border:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+button.alert:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.acc{display:flex;flex-direction:column;gap:2px}
+.acc-item{border-radius:14px}
+.acc-item.open{background:var(--a-s2)}
+.acc-h{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:center;padding:10px;width:100%;border-radius:14px}
+.acc-h:focus-visible{outline:2px solid var(--mint)}
+.acc-h .sw{width:9px;height:9px;border-radius:3px}
+.acc-h .nm{font-size:13.5px;font-weight:700}
+.acc-h .rt{font-size:13.5px;font-weight:800;text-align:right;min-width:42px}
+.flag{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:2px 8px;border-radius:99px}
+.acc-p{padding:0 10px 12px;display:flex;flex-direction:column;gap:12px}
+.acc-p .g-track{background:var(--a-bg)}
+.acc-p .stat{background:var(--a-s1)}
+.g-room.ok{border-color:var(--a-dim)}
+.g-room.ok span{color:var(--a-mut)}
+.acc-p .mean{background:var(--a-s1);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.scen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.scen-l{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:6px}
+.scen button{all:unset;cursor:pointer;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-size:13.5px;font-weight:700;font-family:var(--f-display);background:var(--card);color:var(--fg)}
+.scen button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scen button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scen-hint{margin:0;color:var(--fg);font-size:14px;border-left:3px solid var(--accent);padding-left:12px;max-width:62ch}
+.alert.bad{background:var(--bad-soft)}
+.alert.bad .al-ico{background:var(--bad)}
+.flag.bad{color:var(--bad);background:var(--bad-soft)}
+.g-room.bad{border-color:var(--bad)}
+.g-room.bad span{color:var(--bad)}
+.stat b.b{color:var(--bad)}
+.acc-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--a-mut);font-family:var(--f-body)}
+
+/* ---------- Следующие шаги ---------- */
+.flow{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px 20px}
+.flow-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font-size:14px}
+.fnode{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:13.5px}
+a.fnode:hover{border-color:var(--accent)}
+a.fnode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fnode i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--accent)}
+.fnode.start{background:transparent;border-style:dashed}
+.farrow{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.farrow em{font-style:normal;font-family:var(--f-mono);font-size:11px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 28px;align-items:start}
+.v-cap .from{font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+
+.ap-sub{font-size:13px;color:var(--a-mut);font-family:var(--f-body);margin:-6px 0 0;line-height:1.45}
+.ai-card{background:linear-gradient(135deg,rgba(168,236,208,.10),rgba(173,152,242,.10));border:1px solid rgba(168,236,208,.18);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ai-card .ap-eyebrow{color:var(--mint);display:flex;gap:6px;align-items:center}
+.opt-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-left:28px}
+.opt-metrics div{display:flex;flex-direction:column;gap:1px}
+.opt-metrics small{font-size:10.5px;color:var(--a-dim);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.opt-metrics b{font-size:13px;font-weight:800}
+.linkbtn{all:unset;cursor:pointer;align-self:center;font-size:13px;font-weight:700;color:var(--mint);padding:4px 8px;border-radius:8px}
+.linkbtn:focus-visible{outline:2px solid var(--mint)}
+
+.big-val{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.big-val b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.big-val span{font-size:12px;color:var(--a-mut);font-weight:600}
+.rng{width:100%;accent-color:var(--mint);margin:0;height:22px;cursor:pointer}
+.rng-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--a-dim);font-weight:600;margin-top:-6px}
+.ba{display:grid;grid-template-columns:52px 1fr;gap:8px 10px;align-items:center;font-size:11.5px;color:var(--a-mut);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--a-s2);color:var(--a-fg)}
+.pchip[aria-pressed="true"]{background:var(--mint);color:var(--mint-ink)}
+.pchip:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.st-list{display:flex;flex-direction:column}
+.st-list div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--a-line);font-size:13px}
+.st-list div:first-child{border-top:0;padding-top:0}
+.st-list .nm{font-weight:700} .st-list .pc{color:var(--a-mut);font-weight:600}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.badge.ok{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.lim-track{position:relative;height:10px;border-radius:6px;background:var(--a-s2);margin:6px 0 2px}
+.lim-track .f{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--atlas)}
+.lim-track .l{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:var(--warn);transition:left .15s}
+.row-set{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;font-weight:700}
+.switch{all:unset;cursor:pointer;width:42px;height:24px;border-radius:99px;background:var(--a-s2);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--a-mut);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--mint)}
+.switch[aria-checked="true"]::after{left:21px;background:var(--mint-ink)}
+.switch:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+.chat{display:flex;flex-direction:column;gap:8px}
+.ctx{display:flex;gap:8px;align-items:center;font-size:11.5px;font-weight:700;color:var(--a-mut);background:var(--a-s1);border-radius:10px;padding:7px 10px}
+.ctx b{color:var(--a-fg)}
+.bub{max-width:88%;padding:10px 12px;border-radius:16px;font-size:13px;font-family:var(--f-body);line-height:1.45;display:flex;flex-direction:column;gap:8px}
+.bub.me{align-self:flex-end;background:var(--mint);color:var(--mint-ink);border-bottom-right-radius:6px;font-weight:500}
+.bub.ai{align-self:flex-start;background:var(--a-s1);color:var(--a-fg);border-bottom-left-radius:6px}
+.bub.ai p{margin:0}
+.bub table{min-width:0;font-size:12px;border-collapse:collapse;width:100%}
+.bub th,.bub td{padding:5px 0;border-top:1px solid var(--a-line);font-family:var(--f-body);white-space:normal}
+.bub thead th{border-top:0;color:var(--a-dim);font-family:var(--f-display);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.bub td:first-child{font-family:var(--f-body);font-weight:600}
+.bub td:not(:first-child),.bub th:not(:first-child){text-align:right}
+.chat-in{display:flex;gap:8px;align-items:center;background:var(--a-s1);border-radius:14px;padding:6px 6px 6px 14px}
+.chat-in input{all:unset;flex:1;min-width:0;font-size:13px;font-family:var(--f-body);color:var(--a-fg)}
+.chat-in input::placeholder{color:var(--a-dim)}
+.chat-in button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;background:var(--mint);color:var(--mint-ink);display:grid;place-items:center;font-weight:800}
+
+.set-group{display:flex;flex-direction:column;gap:6px}
+.set{background:var(--a-s1);border-radius:16px;padding:0 14px}
+.set-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--a-line)}
+.set-row:first-child{border-top:0}
+.set-row div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.set-row b{font-size:13.5px;font-weight:700}
+.set-row small{font-size:11.5px;color:var(--a-mut);font-weight:600;font-family:var(--f-body)}
+.set-row .val{font-size:13.5px;font-weight:800}
+.set-row .chev{color:var(--a-dim);font-size:18px}
+.set-row.hl{box-shadow:inset 3px 0 0 var(--warn);margin:0 -14px;padding-left:14px;padding-right:14px}
+.profile{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.profile .ico{width:40px;height:40px;border-radius:12px;background:var(--a-s2);display:grid;place-items:center;color:var(--mint);font-weight:800}
+
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 0 4px}
+.done .ok-ico{width:56px;height:56px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;font-size:26px;font-weight:800}
+
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:40px;align-items:start}
+.plan-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.plan-col h3{font-size:17px;font-weight:800}
+.issues.one{grid-template-columns:1fr}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.facts div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.facts small{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.facts b{font-family:var(--f-display);font-size:15px}
+.plan td:first-child{white-space:normal}
+@media (max-width:900px){ .plan{grid-template-columns:1fr} }
+@media (max-width:520px){ .facts{grid-template-columns:1fr} }
+@media (max-width:1240px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:720px){ .steps{grid-template-columns:1fr} }
+
+/* ---------- Рекомендация ---------- */
+.reco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:start}
+.reco-text{display:flex;flex-direction:column;gap:12px}
+.reco-text p{margin:0;max-width:62ch}
+.reco-text ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td:first-child{font-family:var(--f-display);font-weight:700;white-space:nowrap}
+
+@media (max-width:1240px){ .variants{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){ .audit,.reco,.combo{grid-template-columns:1fr} .audit figure{max-width:300px} .issues{grid-template-columns:1fr} }
+@media (max-width:720px){ .variants{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+
+  <header class="intro">
+    <span class="eyebrow">TradeDraft · Долгосрочный портфель</span>
+    <h1>Как показать, что «Атлас» подошёл к лимиту</h1>
+    <p>Главное на этом экране: доля одного актива выросла с 16 до 18,5% и почти упёрлась в лимит 20%, который пользователь поставил сам. Ниже разбор текущей версии и четыре макета. Все цифры в них демонстрационные.</p>
+  </header>
+
+  <section class="section" aria-labelledby="audit-h">
+    <div class="section-head">
+      <span class="eyebrow">Сейчас</span>
+      <h2 id="audit-h">Что мешает в текущем экране</h2>
+    </div>
+    <div class="audit">
+      <figure>
+        <img src="data:image/png;base64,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" alt="Текущий экран: состав портфеля, блок «Доля Атласа выросла до 18,5%» с тремя полосами и кнопкой «Сравнить варианты с ИИ»">
+        <figcaption>Текущая версия</figcaption>
+      </figure>
+      <ul class="issues">
+        <li><span class="tag">Смысл</span><b>Главный вывод не назван</b><span class="t">18,5% повторяется три раза, а то, ради чего экран существует (до лимита осталось 1,5 п.п., около 150 €), пользователь должен вычислить сам.</span></li>
+        <li><span class="tag">График</span><b>Три полосы читаются неверно</b><span class="t">Шкала идёт от 0 до 20%, поэтому 16% выглядит почти полной полосой. Лимит нарисован как ещё одно значение, хотя это граница.</span></li>
+        <li><span class="tag">Структура</span><b>Два графика одного показателя</b><span class="t">Состав портфеля и блок изменений показывают долю «Атласа» по-разному и никак не связаны между собой.</span></li>
+        <li><span class="tag">Цвет</span><b>Шумная штриховка и похожие цвета</b><span class="t">Выбранный сегмент заштрихован, а «Атлас» и «Прочие активы» близки по оттенку. Легенда переносит «Деньги» на вторую строку.</span></li>
+        <li><span class="tag">Текст</span><b>Последствие описано абстрактно</b><span class="t">«Колебания сильнее отражаются» не даёт масштаба. Сумма в евро понятнее: падение «Атласа» на 10% теперь стоит около 185 €.</span></li>
+        <li><span class="tag">Действие</span><b>Кнопка не говорит, что будет</b><span class="t">«Сравнить варианты с ИИ»: неясно, какие варианты. Очевидные действия (изменить лимит, вернуть долю) спрятаны.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="var-h">
+    <div class="section-head">
+      <span class="eyebrow">Варианты</span>
+      <h2 id="var-h">Четыре макета</h2>
+      <p>Макеты кликабельны: в B переключается период, в C выбирается вариант, в D можно выбрать актив в списке.</p>
+    </div>
+
+    <div class="variants">
+
+      <!-- ===================== A ===================== -->
+      <article class="variant">
+        <div class="v-cap">
+          <span class="letter">Вариант A</span>
+          <h3>Шкала лимита</h3>
+          <p>Одна шкала вместо трёх полос: где была доля, где она сейчас и где граница. Запас до лимита подписан прямо на графике.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-top"><span>TradeDraft</span><span class="ap-demo">Демо</span></div>
+          <div class="ap-nav"><span class="chev">‹</span>Долгосрочный</div>
+          <span class="chip warn"><span class="dot"></span>Близко к лимиту</span>
+          <div class="ap-h1">«Атлас» занимает 18,5% портфеля</div>
+
+          <div class="ap-card gauge">
+            <div class="g-track" role="img" aria-label="Доля 18,5% при лимите 20%, месяц назад 16%">
+              <div class="g-over"></div>
+              <div class="g-fill"></div>
+              <i class="g-prev"></i>
+              <i class="g-limit"></i>
+              <div class="g-room"><span>запас 1,5 п.п.</span></div>
+            </div>
+            <div class="g-scale num">
+              <span style="left:0">0%</span>
+              <span style="left:40%;transform:translateX(-50%)">10%</span>
+              <span style="left:80%;transform:translateX(-50%);color:var(--warn)">20%</span>
+              <span style="right:0">25%</span>
+            </div>
+            <div class="g-legend">
+              <span><i class="lg" style="width:12px;height:8px;background:var(--atlas)"></i>Сейчас 18,5%</span>
+              <span><i class="lg" style="width:2px;height:12px;background:rgba(238,243,241,.55)"></i>Месяц назад 16%</span>
+              <span><i class="lg" style="width:3px;height:12px;background:var(--warn)"></i>Ваш лимит 20%</span>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>До лимита</small><b class="w num">≈ 150 €</b><em class="num">1,5 п.п.</em></div>
+              <div class="stat"><small>За месяц</small><b class="num">+2,5 п.п.</b><em>рост цены</em></div>
+            </div>
+          </div>
+
+          <div class="ap-card">
+            <details class="comp">
+              <summary>
+                <div class="comp-head"><span>Состав портфеля</span><span class="tog num">10 000 € <span class="ar">⌄</span></span></div>
+                <div class="stack" aria-hidden="true">
+                  <i class="s-atlas" style="flex:18.5"></i><i class="s-1" style="flex:4"></i><i class="s-2" style="flex:5.5"></i><i class="s-3" style="flex:57"></i><i class="s-4" style="flex:15"></i>
+                </div>
+              </summary>
+              <div class="hold num">
+                <i class="sw s-atlas"></i><span class="nm">Атлас</span><span class="am">1 850 €</span><span class="pc">18,5%</span>
+                <i class="sw s-1"></i><span class="nm">Север</span><span class="am">400 €</span><span class="pc">4%</span>
+                <i class="sw s-2"></i><span class="nm">Линия</span><span class="am">550 €</span><span class="pc">5,5%</span>
+                <i class="sw s-3"></i><span class="nm">Прочие активы</span><span class="am">5 700 €</span><span class="pc">57%</span>
+                <i class="sw s-4"></i><span class="nm">Деньги</span><span class="am">1 500 €</span><span class="pc">15%</span>
+              </div>
+            </details>
+          </div>
+
+          <div class="btns">
+            <button class="btn primary" type="button">Разобрать варианты <span class="ai">ИИ</span></button>
+            <button class="btn ghost" type="button">Изменить лимит</button>
+          </div>
+          <div class="ap-row"><span>Лимиты и горизонт</span><span>›</span></div>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Плюсы</dt><dd>Понятно за секунду, минимум элементов. Близко к текущей структуре, легко внедрить.</dd></div></dl>
+          <dl><div><dt>Минусы</dt><dd>Не объясняет, почему доля выросла.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== B ===================== -->
+      <article class="variant">
+        <div class="v-cap">
+          <span class="letter">Вариант B</span>
+          <h3>Динамика и причина</h3>
+          <p>График доли за полгода с линией лимита и разбор, из чего сложился рост. Последствие переведено в евро.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-top"><span>TradeDraft</span><span class="ap-demo">Демо</span></div>
+          <div class="ap-nav"><span class="chev">‹</span>Долгосрочный</div>
+          <span class="ap-eyebrow">Доля «Атласа» в портфеле</span>
+          <div class="hero-num"><b class="num">18,5%</b><span class="chip neutral num">+2,5 п.п. за месяц</span></div>
+
+          <div class="ap-card chart">
+            <div class="seg" role="group" aria-label="Период">
+              <button type="button" aria-pressed="false" data-p="1m">1М</button>
+              <button type="button" aria-pressed="true" data-p="6m">6М</button>
+              <button type="button" aria-pressed="false" data-p="1y">1Г</button>
+            </div>
+            <svg id="b-chart" viewBox="0 0 300 150" role="img" aria-label="Доля Атласа по месяцам и лимит 20%"></svg>
+          </div>
+
+          <div class="ap-card">
+            <span class="ap-eyebrow">Почему выросла</span>
+            <div class="why num">
+              <div><span>Цена «Атласа» +19%</span><b>+2,6 п.п.</b></div>
+              <div><span>Остальные активы +0,5%</span><b>−0,1 п.п.</b></div>
+              <div><span>Покупки и продажи</span><b>0</b></div>
+              <div class="tot"><span>Итого</span><b>+2,5 п.п.</b></div>
+            </div>
+          </div>
+
+          <div class="ap-card">
+            <span class="ap-eyebrow">Что это значит</span>
+            <p class="ap-text">Если «Атлас» подешевеет на 10%, портфель потеряет около <b>185 €</b>. Месяц назад было бы 155 €.</p>
+          </div>
+
+          <button class="btn primary" type="button">Разобрать варианты <span class="ai">ИИ</span></button>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Плюсы</dt><dd>Объясняет причину: рост цены, а не покупки. Укрепляет доверие к продукту.</dd></div></dl>
+          <dl><div><dt>Минусы</dt><dd>Длиннее, вывод про лимит менее заметен.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== C ===================== -->
+      <article class="variant">
+        <div class="v-cap">
+          <span class="letter">Вариант C</span>
+          <h3>Сразу к действиям</h3>
+          <p>Короткий вывод сверху, дальше три понятных варианта с результатом каждого. ИИ помогает, но не заменяет выбор.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-top"><span>TradeDraft</span><span class="ap-demo">Демо</span></div>
+          <div class="ap-nav"><span class="chev">‹</span>Долгосрочный</div>
+          <div class="ap-h1">Доля «Атласа» близка к лимиту</div>
+          <div class="insight">
+            <span class="lbl">Сейчас</span>
+            <div class="mini"><i style="width:74%"></i><b></b></div>
+            <span class="val num">18,5 / 20%</span>
+          </div>
+
+          <span class="ap-eyebrow">Что можно сделать</span>
+          <div class="opts" role="radiogroup" aria-label="Варианты">
+            <label class="opt">
+              <input type="radio" name="c-opt" id="c-opt-1" checked>
+              <div class="opt-head"><span class="radio"></span>Оставить как есть</div>
+              <p>Лимит будет превышен, если цена «Атласа» вырастет ещё примерно на 10%.</p>
+              <div class="opt-res num"><span>Доля после</span><div class="mini"><i style="width:74%"></i><b></b></div><span class="v">18,5%</span></div>
+            </label>
+            <label class="opt">
+              <input type="radio" name="c-opt" id="c-opt-2">
+              <div class="opt-head"><span class="radio"></span>Вернуть долю к 16%</div>
+              <p>Продать «Атлас» примерно на 250 €. Деньги останутся в портфеле.</p>
+              <div class="opt-res num"><span>Доля после</span><div class="mini"><i style="width:64%"></i><b></b></div><span class="v">16%</span></div>
+            </label>
+            <label class="opt">
+              <input type="radio" name="c-opt" id="c-opt-3">
+              <div class="opt-head"><span class="radio"></span>Выравнивать пополнениями</div>
+              <p>Направлять новые взносы в другие активы. Нужно около 1 560 €.</p>
+              <div class="opt-res num"><span>Доля после</span><div class="mini"><i style="width:64%"></i><b></b></div><span class="v">16%</span></div>
+            </label>
+          </div>
+
+          <div class="btns">
+            <button class="btn primary" type="button">Продолжить</button>
+            <button class="btn ghost" type="button">Обсудить с ИИ <span class="ai">ИИ</span></button>
+          </div>
+          <p class="ap-foot">Расчёт по текущим ценам. Не является инвестиционной рекомендацией.</p>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Плюсы</dt><dd>Меньше всего шагов до решения. Каждый вариант показывает свой итог.</dd></div></dl>
+          <dl><div><dt>Минусы</dt><dd>Мало контекста. Лучше как второй экран после A или B.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== D ===================== -->
+      <article class="variant">
+        <div class="v-cap">
+          <span class="letter">Вариант D</span>
+          <h3>Кольцо и список</h3>
+          <p>Обзор портфеля с плашкой-предупреждением. Кольцо выделяет выбранный актив, засечка на кольце показывает лимит.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-top"><span>TradeDraft</span><span class="ap-demo">Демо</span></div>
+          <div class="ap-h1">Долгосрочный</div>
+          <a class="alert" href="#var-h" onclick="return false">
+            <span class="al-ico">!</span>
+            <div><b>«Атлас» близко к лимиту</b><small class="num">18,5% из 20% · запас ≈ 150 €</small></div>
+            <span class="chev">›</span>
+          </a>
+
+          <div class="ap-card">
+            <div class="comp-head"><span>Состав портфеля</span><span class="num">10 000 €</span></div>
+            <div class="donut-wrap" id="d-donut">
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <g transform="rotate(-90 80 80)" fill="none" stroke-width="16">
+                  <circle class="seg-c" data-k="atlas" cx="80" cy="80" r="60" stroke="var(--atlas)" stroke-dasharray="67.74 400" stroke-dashoffset="0"></circle>
+                  <circle class="seg-c" data-k="sever" cx="80" cy="80" r="60" stroke="var(--seg1)" stroke-dasharray="13.08 400" stroke-dashoffset="-69.74"></circle>
+                  <circle class="seg-c" data-k="liniya" cx="80" cy="80" r="60" stroke="var(--seg2)" stroke-dasharray="18.73 400" stroke-dashoffset="-84.82"></circle>
+                  <circle class="seg-c" data-k="other" cx="80" cy="80" r="60" stroke="var(--seg3)" stroke-dasharray="212.88 400" stroke-dashoffset="-105.55"></circle>
+                  <circle class="seg-c" data-k="cash" cx="80" cy="80" r="60" stroke="var(--seg4)" stroke-dasharray="54.55 400" stroke-dashoffset="-320.43"></circle>
+                </g>
+                <line id="d-limit" x1="125.65" y1="65.17" x2="148.47" y2="57.75" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"></line>
+              </svg>
+              <div class="d-center"><b class="num" id="d-pc">18,5%</b><span id="d-nm">Атлас · 1 850 €</span></div>
+            </div>
+            <div class="rows num" id="d-rows">
+              <button type="button" class="on" data-k="atlas" data-pc="18,5%" data-nm="Атлас · 1 850 €">
+                <i class="sw s-atlas"></i><span class="nm">Атлас</span><span class="rt">18,5%</span>
+                <span class="sub"><span>1 850 €</span><span class="w">+2,5 п.п. · лимит 20%</span></span>
+              </button>
+              <button type="button" data-k="sever" data-pc="4%" data-nm="Север · 400 €"><i class="sw s-1"></i><span class="nm">Север</span><span class="rt">4%</span></button>
+              <button type="button" data-k="liniya" data-pc="5,5%" data-nm="Линия · 550 €"><i class="sw s-2"></i><span class="nm">Линия</span><span class="rt">5,5%</span></button>
+              <button type="button" data-k="other" data-pc="57%" data-nm="Прочие · 5 700 €"><i class="sw s-3"></i><span class="nm">Прочие активы</span><span class="rt">57%</span></button>
+              <button type="button" data-k="cash" data-pc="15%" data-nm="Деньги · 1 500 €"><i class="sw s-4"></i><span class="nm">Деньги</span><span class="rt">15%</span></button>
+            </div>
+          </div>
+          <button class="btn primary" type="button">Разобрать варианты <span class="ai">ИИ</span></button>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Плюсы</dt><dd>Подходит как главный экран портфеля: предупреждение не теряется среди других активов.</dd></div></dl>
+          <dl><div><dt>Минусы</dt><dd>Кольцо хуже передаёт точные доли, чем полоса. Динамики не видно.</dd></div></dl>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ad-h">
+    <div class="section-head">
+      <span class="eyebrow">Вариант A + D</span>
+      <h2 id="ad-h">Обзор портфеля со шкалой лимита внутри</h2>
+      <p>Основа из D: кольцо и список активов. Каждая строка раскрывается в шкалу из A. Стартовое состояние зависит от того, как человек попал на экран и насколько всё серьёзно. Переключите сценарий и понажимайте на баннер и строки.</p>
+      <div class="scen" role="group" aria-label="Сценарий">
+        <span class="scen-l">Сценарий</span>
+        <button type="button" data-s="self" aria-pressed="true">Сам открыл портфель</button>
+        <button type="button" data-s="push" aria-pressed="false">Пришёл из уведомления</button>
+        <button type="button" data-s="over" aria-pressed="false">Лимит превышен</button>
+      </div>
+      <p class="scen-hint" id="scen-hint"></p>
+    </div>
+    <div class="combo">
+      <div class="phone">
+        <div class="ap-top"><span>TradeDraft</span><span class="ap-demo">Демо</span></div>
+        <div class="ap-h1">Долгосрочный</div>
+        <button class="alert" type="button" id="ad-alert">
+          <span class="al-ico">!</span>
+          <div><b>«Атлас» близко к лимиту</b><small class="num">18,5% из 20% · запас ≈ 150 €</small></div>
+          <span class="chev">›</span>
+        </button>
+
+        <div class="ap-card">
+          <div class="comp-head"><span>Состав портфеля</span><span class="num" id="ad-total">10 000 €</span></div>
+          <div class="donut-wrap" id="ad-donut">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <g transform="rotate(-90 80 80)" fill="none" stroke-width="16">
+                <circle class="seg-c" data-k="atlas" cx="80" cy="80" r="60" stroke="var(--atlas)" stroke-dasharray="67.74 400" stroke-dashoffset="0"></circle>
+                <circle class="seg-c" data-k="sever" cx="80" cy="80" r="60" stroke="var(--seg1)" stroke-dasharray="13.08 400" stroke-dashoffset="-69.74"></circle>
+                <circle class="seg-c" data-k="liniya" cx="80" cy="80" r="60" stroke="var(--seg2)" stroke-dasharray="18.73 400" stroke-dashoffset="-84.82"></circle>
+                <circle class="seg-c" data-k="other" cx="80" cy="80" r="60" stroke="var(--seg3)" stroke-dasharray="212.88 400" stroke-dashoffset="-105.55"></circle>
+                <circle class="seg-c" data-k="cash" cx="80" cy="80" r="60" stroke="var(--seg4)" stroke-dasharray="54.55 400" stroke-dashoffset="-320.43"></circle>
+              </g>
+              <line id="ad-limit" x1="125.65" y1="65.17" x2="148.47" y2="57.75" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"></line>
+            </svg>
+            <div class="d-center"><b class="num" id="ad-pc">18,5%</b><span id="ad-nm">Атлас · 1 850 €</span></div>
+          </div>
+
+          <div class="acc num" id="ad-acc">
+            <div class="acc-item" data-k="atlas" data-pc="18,5%" data-nm="Атлас · 1 850 €">
+              <button class="acc-h" type="button" aria-expanded="false"><i class="sw s-atlas"></i><span class="nm">Атлас</span><span class="flag">у лимита</span><span class="rt">18,5%</span></button>
+              <div class="acc-p" hidden>
+                <div class="gauge">
+                  <div class="g-track" role="img" aria-label="Доля 18,5% при лимите 20%, месяц назад 16%">
+                    <div class="g-over"></div><div class="g-fill"></div><i class="g-prev"></i><i class="g-limit"></i>
+                    <div class="g-room"><span>запас 1,5 п.п.</span></div>
+                  </div>
+                  <div class="g-scale num">
+                    <span style="left:0">0%</span><span style="left:40%;transform:translateX(-50%)">10%</span>
+                    <span style="left:80%;transform:translateX(-50%);color:var(--warn)">20%</span><span style="right:0">25%</span>
+                  </div>
+                  <div class="g-legend">
+                    <span><i class="lg" style="width:2px;height:12px;background:rgba(238,243,241,.55)"></i>Месяц назад 16%</span>
+                    <span><i class="lg" style="width:3px;height:12px;background:var(--warn)"></i>Ваш лимит 20%</span>
+                  </div>
+                </div>
+                <div class="stats">
+                  <div class="stat"><small>До лимита</small><b class="w num">≈ 150 €</b><em class="num">1,5 п.п.</em></div>
+                  <div class="stat"><small>За месяц</small><b class="num">+2,5 п.п.</b><em>рост цены</em></div>
+                </div>
+                <div class="mean">
+                  <span class="ap-eyebrow">Что это значит</span>
+                  <p class="ap-text">Если «Атлас» подешевеет на 10%, портфель потеряет около <b>185 €</b>. Месяц назад было бы 155 €.</p>
+                </div>
+                <div class="btns">
+                  <button class="btn primary" type="button">Разобрать варианты <span class="ai">ИИ</span></button>
+                  <button class="btn ghost" type="button">Изменить лимит</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item" data-k="sever" data-pc="4%" data-nm="Север · 400 €">
+              <button class="acc-h" type="button" aria-expanded="false"><i class="sw s-1"></i><span class="nm">Север</span><span></span><span class="rt">4%</span></button>
+              <div class="acc-p" hidden>
+                <div class="gauge">
+                  <div class="g-track" role="img" aria-label="Доля 4% при лимите 20%">
+                    <div class="g-over"></div><div class="g-fill" style="width:16%"></div><i class="g-prev" style="left:16.8%"></i><i class="g-limit"></i>
+                    <div class="g-room ok" style="left:16%;width:64%"><span>запас 16 п.п.</span></div>
+                  </div>
+                  <div class="g-scale num">
+                    <span style="left:0">0%</span><span style="left:40%;transform:translateX(-50%)">10%</span>
+                    <span style="left:80%;transform:translateX(-50%);color:var(--warn)">20%</span><span style="right:0">25%</span>
+                  </div>
+                </div>
+                <div class="stats">
+                  <div class="stat"><small>До лимита</small><b class="num">≈ 1 600 €</b><em class="num">16 п.п.</em></div>
+                  <div class="stat"><small>За месяц</small><b class="num">−0,2 п.п.</b><em>400 €</em></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item" data-k="liniya" data-pc="5,5%" data-nm="Линия · 550 €">
+              <button class="acc-h" type="button" aria-expanded="false"><i class="sw s-2"></i><span class="nm">Линия</span><span></span><span class="rt">5,5%</span></button>
+              <div class="acc-p" hidden>
+                <div class="gauge">
+                  <div class="g-track" role="img" aria-label="Доля 5,5% при лимите 20%">
+                    <div class="g-over"></div><div class="g-fill" style="width:22%"></div><i class="g-prev" style="left:23.2%"></i><i class="g-limit"></i>
+                    <div class="g-room ok" style="left:22%;width:58%"><span>запас 14,5 п.п.</span></div>
+                  </div>
+                  <div class="g-scale num">
+                    <span style="left:0">0%</span><span style="left:40%;transform:translateX(-50%)">10%</span>
+                    <span style="left:80%;transform:translateX(-50%);color:var(--warn)">20%</span><span style="right:0">25%</span>
+                  </div>
+                </div>
+                <div class="stats">
+                  <div class="stat"><small>До лимита</small><b class="num">≈ 1 450 €</b><em class="num">14,5 п.п.</em></div>
+                  <div class="stat"><small>За месяц</small><b class="num">−0,3 п.п.</b><em>550 €</em></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item" data-k="other" data-pc="57%" data-nm="Прочие · 5 700 €">
+              <button class="acc-h" type="button" aria-expanded="false"><i class="sw s-3"></i><span class="nm">Прочие активы</span><span></span><span class="rt">57%</span></button>
+              <div class="acc-p" hidden>
+                <p class="acc-note">12 активов на 5 700 €. Лимит действует для каждого отдельно, ни один к нему не близок.</p>
+              </div>
+            </div>
+
+            <div class="acc-item" data-k="cash" data-pc="15%" data-nm="Деньги · 1 500 €">
+              <button class="acc-h" type="button" aria-expanded="false"><i class="sw s-4"></i><span class="nm">Деньги</span><span></span><span class="rt">15%</span></button>
+              <div class="acc-p" hidden>
+                <p class="acc-note">1 500 € свободных денег. Их можно направить в другие активы, чтобы снизить долю «Атласа» без продажи.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ap-row"><span>Лимиты и горизонт</span><span>›</span></div>
+      </div>
+
+      <ul class="combo-notes">
+        <li><span class="tag">Состояния</span><div><b>Обзор и фокус</b><span class="t">В обзоре кольцо целое, в центре сумма портфеля. В фокусе выбранный актив выделен, остальные приглушены до половины, чтобы кольцо не превращалось в индикатор прогресса.</span></div></li>
+        <li><span class="tag">Из D</span><div><b>Кольцо, список и плашка</b><span class="t">Экран остаётся обзором портфеля. Плашка сверху сообщает о событии, а нажатие на неё раскрывает нужную строку.</span></div></li>
+        <li><span class="tag">Из A</span><div><b>Шкала с лимитом-границей</b><span class="t">Появляется внутри раскрытой строки: отметка месяц назад, текущая доля, лимит и подписанный запас. Запас в евро вынесен в отдельную плитку.</span></div></li>
+        <li><span class="tag">Из B</span><div><b>«Что это значит» в евро</b><span class="t">Под шкалой короткий блок переводит долю в деньги: сколько портфель потеряет при падении «Атласа» на 10% сейчас и сколько потерял бы месяц назад.</span></div></li>
+        <li><span class="tag">Новое</span><div><b>Одна логика для всех активов</b><span class="t">У любой строки та же шкала, поэтому «Атлас» сравнивается с остальными. Метка «у лимита» видна даже в свёрнутом списке.</span></div></li>
+        <li><span class="tag">Новое</span><div><b>Действия рядом с проблемой</b><span class="t">«Разобрать варианты» и «Изменить лимит» есть только у актива, который подошёл к лимиту, а не висят на весь экран.</span></div></li>
+        <li><span class="tag">Учесть</span><div><b>Шкала для групп не нужна</b><span class="t">Для «Прочих активов» и «Денег» лимит не задан, поэтому вместо шкалы там короткое пояснение.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-h">
+    <div class="section-head">
+      <span class="eyebrow">Следующие шаги</span>
+      <h2 id="next-h">Куда ведут кнопки</h2>
+      <p>Шесть экранов, которые открываются из варианта A + D. Нажмите на экран в схеме, чтобы перейти к нему. Ползунки, выбор варианта и подсказки в чате работают.</p>
+    </div>
+
+    <nav class="flow" aria-label="Схема переходов">
+      <div class="flow-row">
+        <span class="fnode start">Портфель A + D</span>
+        <span class="farrow">→ <em>«Разобрать варианты»</em> →</span>
+        <a class="fnode" href="#step-options"><i>1</i>Варианты</a>
+        <span class="farrow">→ <em>«Подробнее»</em> →</span>
+        <a class="fnode" href="#step-detail"><i>2</i>Детали варианта</a>
+        <span class="farrow">→</span>
+        <a class="fnode" href="#step-done"><i>6</i>Готово</a>
+      </div>
+      <div class="flow-row">
+        <a class="fnode" href="#step-options"><i>1</i>Варианты</a>
+        <span class="farrow">→ <em>«Обсудить с ИИ»</em> →</span>
+        <a class="fnode" href="#step-ai"><i>4</i>Чат с ИИ</a>
+      </div>
+      <div class="flow-row">
+        <span class="fnode start">Портфель A + D</span>
+        <span class="farrow">→ <em>«Изменить лимит»</em> →</span>
+        <a class="fnode" href="#step-limit"><i>3</i>Изменить лимит</a>
+        <span class="farrow">→</span>
+        <a class="fnode" href="#step-done"><i>6</i>Готово</a>
+      </div>
+      <div class="flow-row">
+        <span class="fnode start">Портфель A + D</span>
+        <span class="farrow">→ <em>«Лимиты и горизонт»</em> →</span>
+        <a class="fnode" href="#step-settings"><i>5</i>Лимиты и горизонт</a>
+        <span class="farrow">→</span>
+        <a class="fnode" href="#step-limit"><i>3</i>Изменить лимит</a>
+      </div>
+    </nav>
+
+    <div class="steps">
+
+      <!-- ===================== 1. Варианты ===================== -->
+      <article class="variant" id="step-options">
+        <div class="v-cap">
+          <span class="letter">Экран 1</span>
+          <h3>Варианты</h3>
+          <span class="from">из «Разобрать варианты»</span>
+          <p>Три варианта с одинаковым набором цифр: доля после, потеря при падении на 10% и нужна ли продажа. Сверху короткая сводка от ИИ.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-nav"><span class="chev">‹</span>Долгосрочный</div>
+          <div class="ap-h1">Варианты для «Атласа»</div>
+          <p class="ap-sub num">Сейчас 18,5% при лимите 20%</p>
+          <div class="ai-card">
+            <span class="ap-eyebrow"><span class="ai" style="background:rgba(168,236,208,.16)">ИИ</span>Коротко</span>
+            <p class="ap-text">Все варианты удерживают долю в пределах лимита. Главное различие в том, нужно ли что-то продавать.</p>
+          </div>
+          <div class="opts" role="radiogroup" aria-label="Варианты для Атласа">
+            <label class="opt">
+              <input type="radio" name="s1-opt" id="s1-opt-1">
+              <div class="opt-head"><span class="radio"></span>Оставить как есть</div>
+              <div class="opt-metrics num">
+                <div><small>Доля</small><b>18,5%</b></div>
+                <div><small>При −10%</small><b>−185 €</b></div>
+                <div><small>Продажа</small><b>нет</b></div>
+              </div>
+            </label>
+            <label class="opt">
+              <input type="radio" name="s1-opt" id="s1-opt-2" checked>
+              <div class="opt-head"><span class="radio"></span>Вернуть долю к 16%</div>
+              <div class="opt-metrics num">
+                <div><small>Доля</small><b>16%</b></div>
+                <div><small>При −10%</small><b>−160 €</b></div>
+                <div><small>Продажа</small><b>≈ 250 €</b></div>
+              </div>
+            </label>
+            <label class="opt">
+              <input type="radio" name="s1-opt" id="s1-opt-3">
+              <div class="opt-head"><span class="radio"></span>Выравнивать пополнениями</div>
+              <div class="opt-metrics num">
+                <div><small>Доля</small><b>16%</b></div>
+                <div><small>При −10%</small><b>−185 €</b></div>
+                <div><small>Взносы</small><b>≈ 1 560 €</b></div>
+              </div>
+            </label>
+          </div>
+          <div class="btns">
+            <a class="btn primary" href="#step-detail" style="text-decoration:none">Подробнее о варианте</a>
+            <a class="btn ghost" href="#step-ai" style="text-decoration:none">Обсудить с ИИ <span class="ai">ИИ</span></a>
+          </div>
+          <a class="linkbtn" href="#step-limit" style="text-decoration:none">Или изменить лимит ›</a>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Варианты сравниваются по одним и тем же метрикам, а не по описаниям.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>ИИ подводит итог, но не выбирает за пользователя. Выбор стоит по умолчанию на варианте, который возвращает долю к прошлому уровню.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== 2. Детали варианта ===================== -->
+      <article class="variant" id="step-detail">
+        <div class="v-cap">
+          <span class="letter">Экран 2</span>
+          <h3>Детали варианта</h3>
+          <span class="from">из «Подробнее о варианте»</span>
+          <p>Пользователь сам задаёт целевую долю, и экран сразу пересчитывает сумму продажи, деньги и риск. До подтверждения видно, как изменится портфель.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-nav"><span class="chev">‹</span>Варианты</div>
+          <div class="ap-h1">Снизить долю «Атласа»</div>
+          <div class="ap-card">
+            <div class="big-val"><b class="num" id="s2-t">16%</b><span>целевая доля</span></div>
+            <label for="s2-range" class="ap-eyebrow" style="position:absolute;left:-9999px">Целевая доля Атласа</label>
+            <input class="rng" type="range" id="s2-range" min="14" max="18.5" step="0.5" value="16">
+            <div class="rng-scale num"><span>14%</span><span>сейчас 18,5%</span></div>
+            <div class="ba">
+              <span>Сейчас</span>
+              <div class="stack"><i class="s-atlas" style="flex:18.5"></i><i class="s-1" style="flex:4"></i><i class="s-2" style="flex:5.5"></i><i class="s-3" style="flex:57"></i><i class="s-4" style="flex:15"></i></div>
+              <span>После</span>
+              <div class="stack"><i class="s-atlas" id="s2-a" style="flex:16"></i><i class="s-1" style="flex:4"></i><i class="s-2" style="flex:5.5"></i><i class="s-3" style="flex:57"></i><i class="s-4" id="s2-c" style="flex:17.5"></i></div>
+            </div>
+          </div>
+          <div class="ap-card">
+            <div class="why num">
+              <div><span>Продать «Атлас»</span><b id="s2-sell">≈ 250 €</b></div>
+              <div><span>Деньги после продажи</span><b id="s2-cash">1 750 €</b></div>
+              <div><span>При падении «Атласа» на 10%</span><b id="s2-loss">−160 €</b></div>
+              <div><span>Комиссия (демо, 0,1%)</span><b id="s2-fee">0,25 €</b></div>
+            </div>
+          </div>
+          <p class="ap-foot" style="text-align:left">Продажа с прибылью может облагаться налогом. Сумма уточнится по цене исполнения.</p>
+          <a class="btn primary" id="s2-go" href="#step-done" style="text-decoration:none">К подтверждению</a>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Ползунок вместо фиксированного «16%»: кто-то захочет снизить долю немного, а кто-то сильнее.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>Полоски «Сейчас» и «После» используют ту же цветовую логику, что и главный экран.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== 3. Изменить лимит ===================== -->
+      <article class="variant" id="step-limit">
+        <div class="v-cap">
+          <span class="letter">Экран 3</span>
+          <h3>Изменить лимит</h3>
+          <span class="from">из «Изменить лимит» и настроек</span>
+          <p>При смене лимита сразу видно, каких активов это касается: какие в норме, какие близко, какие уже выше.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-nav"><span class="chev">‹</span>Назад</div>
+          <div class="ap-h1">Лимит на один актив</div>
+          <p class="ap-sub">Какую часть портфеля может занимать один актив</p>
+          <div class="ap-card">
+            <div class="big-val"><b class="num" id="s3-v">20%</b><span>было 20%</span></div>
+            <label for="s3-range" style="position:absolute;left:-9999px">Лимит на один актив</label>
+            <input class="rng" type="range" id="s3-range" min="5" max="40" step="1" value="20">
+            <div class="lim-track" aria-hidden="true"><div class="f" style="width:38.57%"></div><div class="l" id="s3-l" style="left:42.86%"></div></div>
+            <div class="rng-scale num"><span>5%</span><span>40%</span></div>
+            <div class="pchips" id="s3-presets">
+              <button type="button" class="pchip" data-v="10" aria-pressed="false">10%</button>
+              <button type="button" class="pchip" data-v="15" aria-pressed="false">15%</button>
+              <button type="button" class="pchip" data-v="20" aria-pressed="true">20%</button>
+              <button type="button" class="pchip" data-v="25" aria-pressed="false">25%</button>
+            </div>
+          </div>
+          <div class="ap-card">
+            <span class="ap-eyebrow">Как это отразится</span>
+            <div class="st-list num" id="s3-list"></div>
+          </div>
+          <div class="ap-card">
+            <div class="row-set"><span>Предупреждать заранее</span><button class="switch" type="button" role="switch" aria-checked="true" id="s3-sw" aria-label="Предупреждать заранее"></button></div>
+            <div class="pchips" id="s3-warn">
+              <button type="button" class="pchip" data-w="1" aria-pressed="false">за 1 п.п.</button>
+              <button type="button" class="pchip" data-w="2" aria-pressed="true">за 2 п.п.</button>
+              <button type="button" class="pchip" data-w="3" aria-pressed="false">за 3 п.п.</button>
+            </div>
+          </div>
+          <a class="btn primary" id="s3-save" href="#step-done" style="text-decoration:none">Сохранить лимит 20%</a>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Пользователь видит, что лимит 15% сразу сделает «Атлас» нарушителем, а 25% снимет предупреждение.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>Порог предупреждения настраивается здесь же: это и есть «близко к лимиту» с главного экрана.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== 4. Чат с ИИ ===================== -->
+      <article class="variant" id="step-ai">
+        <div class="v-cap">
+          <span class="letter">Экран 4</span>
+          <h3>Чат с ИИ</h3>
+          <span class="from">из «Обсудить с ИИ»</span>
+          <p>Чат сразу знает контекст: портфель, актив и лимит. Подсказки помогают задать первый вопрос, ответы с цифрами приходят таблицей.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-nav"><span class="chev">‹</span>Варианты</div>
+          <div class="ap-h1">Обсуждение</div>
+          <div class="chat">
+            <div class="ctx num"><span class="ai" style="background:rgba(168,236,208,.16);color:var(--mint)">ИИ</span><span>Контекст: <b>Долгосрочный</b> · <b>«Атлас» 18,5%</b> · лимит 20%</span></div>
+            <div class="bub me">Что будет, если ничего не делать?</div>
+            <div class="bub ai">
+              <p>Доля «Атласа» будет расти и падать вместе с его ценой. Лимит будет превышен, если цена вырастет ещё примерно на 10%.</p>
+              <table class="num">
+                <thead><tr><th>Цена «Атласа»</th><th>Доля</th><th>Портфель</th></tr></thead>
+                <tbody>
+                  <tr><td>+10%</td><td>20%</td><td>+185 €</td></tr>
+                  <tr><td>−10%</td><td>17%</td><td>−185 €</td></tr>
+                  <tr><td>−20%</td><td>15,4%</td><td>−370 €</td></tr>
+                </tbody>
+              </table>
+              <p>Сравнить с вариантом «Вернуть долю к 16%»?</p>
+            </div>
+            <div class="pchips" id="s4-sugg">
+              <button type="button" class="pchip">Сравнить с продажей</button>
+              <button type="button" class="pchip">Почему лимит 20%?</button>
+              <button type="button" class="pchip">А если −30%?</button>
+            </div>
+            <div class="chat-in">
+              <label for="s4-in" style="position:absolute;left:-9999px">Вопрос</label>
+              <input id="s4-in" type="text" placeholder="Спросите про «Атлас»">
+              <button type="button" aria-label="Отправить">↑</button>
+            </div>
+            <p class="ap-foot">Ответы ИИ носят справочный характер и не являются инвестиционной рекомендацией.</p>
+          </div>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Пользователю не нужно пересказывать ситуацию, контекст виден и его можно проверить.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>Предупреждение о справочном характере всегда на экране, а не спрятано в правилах.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== 5. Лимиты и горизонт ===================== -->
+      <article class="variant" id="step-settings">
+        <div class="v-cap">
+          <span class="letter">Экран 5</span>
+          <h3>Лимиты и горизонт</h3>
+          <span class="from">из строки «Лимиты и горизонт»</span>
+          <p>Все правила портфеля в одном месте. Правило, которое сейчас срабатывает, отмечено жёлтой полосой.</p>
+        </div>
+        <div class="phone">
+          <div class="ap-nav"><span class="chev">‹</span>Долгосрочный</div>
+          <div class="ap-h1">Лимиты и горизонт</div>
+          <div class="ap-card profile">
+            <span class="ico">10+</span>
+            <div><b style="font-size:14px">Долгосрочный рост</b><p class="ap-text" style="font-size:12.5px">Горизонт от 10 лет. Пересмотр раз в квартал.</p></div>
+          </div>
+          <div class="set-group">
+            <span class="ap-eyebrow">Лимиты</span>
+            <div class="set num">
+              <a class="set-row hl" href="#step-limit" style="color:inherit;text-decoration:none"><div><b>Один актив</b><small>«Атлас» 18,5%, близко к лимиту</small></div><span class="val">до 20%</span><span class="chev">›</span></a>
+              <div class="set-row"><div><b>Деньги</b><small>Сейчас 15%</small></div><span class="val">5–20%</span><span class="chev">›</span></div>
+              <div class="set-row"><div><b>Одна отрасль</b><small>Максимум сейчас 31%</small></div><span class="val">до 40%</span><span class="chev">›</span></div>
+            </div>
+          </div>
+          <div class="set-group">
+            <span class="ap-eyebrow">Горизонт и уведомления</span>
+            <div class="set num">
+              <div class="set-row"><div><b>Горизонт</b><small>Определяет допустимый риск</small></div><span class="val">10+ лет</span><span class="chev">›</span></div>
+              <div class="set-row"><div><b>Предупреждать</b><small>До достижения лимита</small></div><span class="val">за 2 п.п.</span><span class="chev">›</span></div>
+              <div class="set-row"><div><b>Пересмотр портфеля</b><small>Следующий 15 января</small></div><span class="val">квартал</span><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Лимиты становятся понятной системой правил, а не одной скрытой цифрой.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>В подписи под правилом стоит текущее значение, чтобы не нужно было открывать каждое.</dd></div></dl>
+        </div>
+      </article>
+
+      <!-- ===================== 6. Готово ===================== -->
+      <article class="variant" id="step-done">
+        <div class="v-cap">
+          <span class="letter">Экран 6</span>
+          <h3>Готово</h3>
+          <span class="from">после подтверждения</span>
+          <p>Итог с той же шкалой, что на главном экране: старая отметка 18,5% и новая доля. Заявку можно отменить, пока она не исполнена.</p>
+        </div>
+        <div class="phone">
+          <div class="done">
+            <span class="ok-ico">✓</span>
+            <div class="ap-h1">Заявка на продажу создана</div>
+            <p class="ap-sub" style="margin:0">Демо-режим: настоящая сделка не проводится.</p>
+          </div>
+          <div class="ap-card">
+            <div class="why num">
+              <div><span>Актив</span><b>Атлас</b></div>
+              <div><span>Продажа</span><b>≈ 250 €</b></div>
+              <div><span>Цена</span><b>рыночная</b></div>
+              <div><span>Статус</span><b><span class="badge warn">Ожидает исполнения</span></b></div>
+            </div>
+          </div>
+          <div class="ap-card gauge">
+            <span class="ap-eyebrow">Доля «Атласа» после исполнения</span>
+            <div class="g-track" role="img" aria-label="Доля 16% при лимите 20%, было 18,5%">
+              <div class="g-over"></div><div class="g-fill" style="width:64%"></div><i class="g-prev" style="left:74%"></i><i class="g-limit"></i>
+              <div class="g-room ok" style="left:64%;width:16%"><span>запас 4 п.п.</span></div>
+            </div>
+            <div class="g-legend">
+              <span><i class="lg" style="width:12px;height:8px;background:var(--atlas)"></i>Будет 16%</span>
+              <span><i class="lg" style="width:2px;height:12px;background:rgba(238,243,241,.55)"></i>Было 18,5%</span>
+            </div>
+          </div>
+          <div class="btns">
+            <button class="btn primary" type="button">Вернуться к портфелю</button>
+            <button class="btn ghost" type="button">Отменить заявку</button>
+          </div>
+        </div>
+        <div class="v-notes">
+          <dl><div><dt>Зачем</dt><dd>Пользователь видит результат на знакомой шкале и может отменить решение.</dd></div></dl>
+          <dl><div><dt>Важно</dt><dd>Тот же шаблон подходит для «Лимит сохранён»: заголовок, сводка и шкала с новым лимитом.</dd></div></dl>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plan-h">
+    <div class="section-head">
+      <span class="eyebrow">Проверка</span>
+      <h2 id="plan-h">План проверки стартового состояния</h2>
+      <p>Цель: понять, какой стартовый вид помогает разобраться в ситуации, не пугая и не подталкивая к поспешной продаже. Прототип для теста — макет A + D с переключателем сценариев выше.</p>
+    </div>
+    <div class="plan">
+      <div class="plan-col">
+        <div class="facts">
+          <div><small>Метод</small><b>Интервью с прототипом</b></div>
+          <div><small>Участники</small><b>10–12 человек</b></div>
+          <div><small>Длительность</small><b>30–40 минут</b></div>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Участники держат долгосрочный портфель, примерно поровну новичков и опытных. Каждый видит оба стартовых состояния, «обзор» и «сразу фокус», в разном порядке, чтобы порядок не влиял на ответы.</p>
+        <h3>Гипотезы</h3>
+        <ul class="issues one">
+          <li><span class="tag">H1 · понимание</span><b>Обзор с баннером понятен не хуже фокуса</b><span class="t">За 5 секунд человек называет, сколько осталось до лимита.</span></li>
+          <li><span class="tag">H2 · тревога</span><b>Обзор тревожит меньше</b><span class="t">И реже вызывает желание продать прямо сейчас.</span></li>
+          <li><span class="tag">H3 · уведомление</span><b>После пуша фокус экономит шаг</b><span class="t">И не раздражает тех, кто уже прочитал уведомление.</span></li>
+          <li><span class="tag">H4 · лимит</span><b>Понятно, что лимит свой</b><span class="t">Люди понимают, что поставили его сами, и находят, где его изменить.</span></li>
+        </ul>
+      </div>
+      <div class="plan-col">
+        <h3>Задания и критерии</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Задание</th><th>Что измеряем</th><th>Успех</th></tr></thead>
+            <tbody>
+              <tr><td>Показать экран на 5 секунд: «Что происходит с портфелем?»</td><td>Замечают ли событие и как его называют</td><td>≥ 80% упоминают «Атлас» и лимит</td></tr>
+              <tr><td>«Сколько ещё может вырасти доля до лимита?»</td><td>Точность ответа, время</td><td>≥ 80% отвечают верно</td></tr>
+              <tr><td>«Насколько тревожно, от 1 до 5? Хочется что-то сделать прямо сейчас?»</td><td>Тревога, желание действовать</td><td>Средняя тревога ≤ 2,5</td></tr>
+              <tr><td>«Вы решили, что 20% мало. Что сделаете?»</td><td>Первый клик</td><td>≥ 80% находят «Изменить лимит»</td></tr>
+              <tr><td>Показать пуш, затем экран из уведомления</td><td>Нужен ли лишний шаг, раздражает ли</td><td>Не ищут, где информация из пуша</td></tr>
+              <tr><td>«Кто установил этот лимит?»</td><td>Ментальная модель</td><td>≥ 80% отвечают «я сам»</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>После запуска: A/B-тест</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Метрика</th><th>Чего ждём от «обзора»</th></tr></thead>
+            <tbody>
+              <tr><td>Клики по баннеру</td><td>Достаточно высокие, чтобы событие не терялось</td></tr>
+              <tr><td>Продажи «Атласа» за 24 часа</td><td>Не выше, чем в контрольной группе. Рост означает поспешные решения</td></tr>
+              <tr><td>Изменения лимита</td><td>Осознанные: нет скачков туда и обратно</td></tr>
+              <tr><td>Отключение уведомлений</td><td>Не растёт</td></tr>
+              <tr><td>Возвраты на экран через неделю</td><td>Не падают</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px">Интервью покажет понимание и эмоцию, но не реальное поведение с деньгами. Его подтвердит только A/B-тест.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="reco-h">
+    <div class="section-head">
+      <span class="eyebrow">Рекомендация</span>
+      <h2 id="reco-h">Что взять в работу</h2>
+    </div>
+    <div class="reco">
+      <div class="reco-text">
+        <p>Основа: <b>A + D</b> как экран портфеля, где событие видно сразу и раскрывается на месте. Блок «Почему выросла» из <b>B</b> можно добавить в раскрытую строку под шкалой, а <b>C</b> открывать по кнопке «Разобрать варианты».</p>
+        <ul>
+          <li>Одна шкала с лимитом-границей вместо трёх полос.</li>
+          <li>Вывод в заголовке и запас до лимита в евро.</li>
+          <li>Выбранный актив цветом, остальные в оттенках серого, без штриховки.</li>
+          <li>Кнопка называет результат, а ИИ остаётся помощником.</li>
+        </ul>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Вариант</th><th>Сильная сторона</th><th>Когда выбрать</th></tr></thead>
+          <tbody>
+            <tr><td>A · Шкала</td><td>Мгновенно видно, сколько осталось до лимита</td><td>Нужен быстрый редизайн без новой логики</td></tr>
+            <tr><td>B · Динамика</td><td>Объясняет причину роста</td><td>Пользователи часто спрашивают «почему так»</td></tr>
+            <tr><td>C · Действия</td><td>Короткий путь к решению</td><td>Цель экрана в ребалансировке</td></tr>
+            <tr><td>D · Кольцо</td><td>Контекст всего портфеля</td><td>Событие показывается на главном экране</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  /* B: график доли с линией лимита */
+  var data = {
+    '1m': {labels:['27.10','03.11','10.11','17.11','24.11'], v:[16.0,16.4,17.1,17.9,18.5]},
+    '6m': {labels:['июн','июл','авг','сен','окт','ноя'], v:[14.2,14.8,15.1,15.6,16.0,18.5]},
+    '1y': {labels:['дек','фев','апр','июн','авг','окт','ноя'], v:[12.6,13.1,13.8,14.2,15.1,16.0,18.5]}
+  };
+  var svg = document.getElementById('b-chart');
+  var X0 = 30, X1 = 290, Y0 = 12, Y1 = 122, LO = 12, HI = 22;
+  function y(v){ return Y0 + (HI - v) / (HI - LO) * (Y1 - Y0); }
+  function fmt(v){ return String(v).replace('.', ','); }
+  function draw(key){
+    var d = data[key], n = d.v.length, step = (X1 - X0) / (n - 1), s = '';
+    [14,16,18].forEach(function(t){
+      s += '<line x1="'+X0+'" x2="'+X1+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#2b3537" stroke-width="1"/>';
+      s += '<text x="'+(X0-6)+'" y="'+(y(t)+3.5)+'" text-anchor="end" font-size="9.5" fill="#64716d" font-family="Manrope,sans-serif" font-weight="600">'+t+'%</text>';
+    });
+    s += '<rect x="'+X0+'" y="'+Y0+'" width="'+(X1-X0)+'" height="'+(y(20)-Y0)+'" fill="rgba(240,195,106,.08)"/>';
+    s += '<line x1="'+X0+'" x2="'+X1+'" y1="'+y(20)+'" y2="'+y(20)+'" stroke="#f0c36a" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s += '<text x="'+(X0-6)+'" y="'+(y(20)+3.5)+'" text-anchor="end" font-size="9.5" fill="#f0c36a" font-family="Manrope,sans-serif" font-weight="700">20%</text>';
+    s += '<text x="'+(X0+4)+'" y="'+(y(20)-5)+'" font-size="9.5" fill="#f0c36a" font-family="Manrope,sans-serif" font-weight="700">ваш лимит</text>';
+    var pts = d.v.map(function(v,i){ return [X0 + i*step, y(v)]; });
+    var line = pts.map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+    s += '<path d="'+line+' L'+X1+' '+Y1+' L'+X0+' '+Y1+' Z" fill="rgba(173,152,242,.16)"/>';
+    s += '<path d="'+line+'" fill="none" stroke="#ad98f2" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    var last = pts[n-1];
+    s += '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="7" fill="rgba(173,152,242,.25)"/>';
+    s += '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.8" fill="#ad98f2" stroke="#182022" stroke-width="1.5"/>';
+    s += '<text x="'+(last[0]-10)+'" y="'+(last[1]+16)+'" text-anchor="end" font-size="11" fill="#eef3f1" font-family="Manrope,sans-serif" font-weight="800">'+fmt(d.v[n-1])+'%</text>';
+    d.labels.forEach(function(l,i){
+      var anchor = i===0 ? 'start' : (i===n-1 ? 'end' : 'middle');
+      s += '<text x="'+(X0+i*step)+'" y="142" text-anchor="'+anchor+'" font-size="9.5" fill="#64716d" font-family="Manrope,sans-serif" font-weight="600">'+l+'</text>';
+    });
+    svg.innerHTML = s;
+  }
+  draw('6m');
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.seg button').forEach(function(o){ o.setAttribute('aria-pressed', o===b ? 'true' : 'false'); });
+      draw(b.dataset.p);
+    });
+  });
+
+  /* D: выбор актива в кольце */
+  var segs = document.querySelectorAll('#d-donut .seg-c');
+  var lim = document.getElementById('d-limit');
+  document.querySelectorAll('#d-rows button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.dataset.k;
+      document.querySelectorAll('#d-rows button').forEach(function(o){ o.classList.toggle('on', o===btn); });
+      segs.forEach(function(c){
+        var on = c.dataset.k === k;
+        c.classList.toggle('dim', !on);
+        c.setAttribute('stroke-width', on ? '20' : '16');
+      });
+      lim.style.display = k === 'atlas' ? '' : 'none';
+      document.getElementById('d-pc').textContent = btn.dataset.pc;
+      document.getElementById('d-nm').textContent = btn.dataset.nm;
+    });
+  });
+  segs.forEach(function(c){ if (c.dataset.k !== 'atlas') c.classList.add('dim'); else c.setAttribute('stroke-width','20'); });
+
+  /* A + D: сценарии и состояния «обзор» / «фокус» */
+  var NAMES = {atlas:'Атлас', sever:'Север', liniya:'Линия', other:'Прочие', cash:'Деньги'};
+  var ORDER = ['atlas','sever','liniya','other','cash'];
+  var NEAR = {
+    total:'10 000 €',
+    shares:{atlas:18.5, sever:4, liniya:5.5, other:57, cash:15},
+    amt:{atlas:'1 850 €', sever:'400 €', liniya:'550 €', other:'5 700 €', cash:'1 500 €'},
+    banner:{cls:'warn', t:'«Атлас» близко к лимиту', s:'18,5% из 20% · запас ≈ 150 €'},
+    flag:{cls:'', t:'у лимита'},
+    gauge:{fill:74, over:false, room:{left:74, width:6, cls:'', t:'запас 1,5 п.п.'}, aria:'Доля 18,5% при лимите 20%, месяц назад 16%'},
+    stat1:{l:'До лимита', v:'≈ 150 €', cls:'w', e:'1,5 п.п.'}, stat2:'+2,5 п.п.',
+    mean:'Если «Атлас» подешевеет на 10%, портфель потеряет около <b>185 €</b>. Месяц назад было бы 155 €.',
+    cashNote:'1 500 € свободных денег. Их можно направить в другие активы, чтобы снизить долю «Атласа» без продажи.'
+  };
+  var OVER = {
+    total:'10 000 €',
+    shares:{atlas:21, sever:4, liniya:5.5, other:55.5, cash:14},
+    amt:{atlas:'2 100 €', sever:'400 €', liniya:'550 €', other:'5 550 €', cash:'1 400 €'},
+    banner:{cls:'bad', t:'«Атлас» выше лимита', s:'21% при лимите 20% · превышение ≈ 100 €'},
+    flag:{cls:'bad', t:'выше лимита'},
+    gauge:{fill:84, over:true, room:{left:80, width:4, cls:'bad', t:'выше на 1 п.п.'}, aria:'Доля 21% при лимите 20%, месяц назад 16%'},
+    stat1:{l:'Выше лимита', v:'≈ 100 €', cls:'b', e:'1 п.п.'}, stat2:'+5 п.п.',
+    mean:'Если «Атлас» подешевеет на 10%, портфель потеряет около <b>210 €</b>. Месяц назад было бы 155 €.',
+    cashNote:'1 400 € свободных денег. Их можно направить в другие активы, чтобы снизить долю «Атласа» без продажи.'
+  };
+  var SCEN = {
+    self:{d:NEAR, banner:true, focus:null, hint:'Обзор. Кольцо видно целиком, единственный сигнал здесь баннер и метка «у лимита». Фокус на «Атласе» открывается по нажатию на баннер или строку.'},
+    push:{d:NEAR, banner:false, focus:'atlas', hint:'Человек уже прочитал уведомление, поэтому экран сразу открывается в фокусе на «Атласе», а баннер не нужен. Если свернуть строку, экран вернётся к обзору.'},
+    over:{d:OVER, banner:true, focus:'atlas', hint:'Лимит превышен. Баннер красный, строка «Атласа» раскрыта сразу, часть шкалы за лимитом выделена.'}
+  };
+  var C = 2 * Math.PI * 60, cur = NEAR;
+  var adSegs = document.querySelectorAll('#ad-donut .seg-c');
+  var adLim = document.getElementById('ad-limit');
+  var items = document.querySelectorAll('#ad-acc .acc-item');
+  var adAlert = document.getElementById('ad-alert');
+  var atlasItem = document.querySelector('#ad-acc .acc-item[data-k="atlas"]');
+
+  function adFocus(k){
+    items.forEach(function(it){
+      var on = it.dataset.k === k;
+      it.classList.toggle('open', on);
+      it.querySelector('.acc-p').hidden = !on;
+      it.querySelector('.acc-h').setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    adSegs.forEach(function(c){
+      var on = c.dataset.k === k;
+      c.classList.toggle('dim', !!k && !on);
+      c.setAttribute('stroke-width', on ? '20' : '16');
+    });
+    adLim.style.display = k === 'atlas' ? '' : 'none';
+    document.getElementById('ad-pc').classList.toggle('sm', !k);
+    if (k) {
+      document.getElementById('ad-pc').textContent = f1(cur.shares[k]) + '%';
+      document.getElementById('ad-nm').textContent = NAMES[k] + ' · ' + cur.amt[k];
+    } else {
+      document.getElementById('ad-pc').textContent = cur.total;
+      document.getElementById('ad-nm').textContent = 'весь портфель';
+    }
+  }
+
+  function adScenario(key){
+    var s = SCEN[key], d = s.d; cur = d;
+    document.querySelectorAll('.scen button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.s === key ? 'true' : 'false'); });
+    document.getElementById('scen-hint').textContent = s.hint;
+    document.getElementById('ad-total').textContent = d.total;
+    /* баннер */
+    adAlert.hidden = !s.banner;
+    adAlert.className = 'alert ' + d.banner.cls;
+    adAlert.querySelector('b').textContent = d.banner.t;
+    adAlert.querySelector('small').textContent = d.banner.s;
+    /* кольцо */
+    var start = 0;
+    ORDER.forEach(function(k){
+      var len = d.shares[k] / 100 * C;
+      var c = document.querySelector('#ad-donut .seg-c[data-k="' + k + '"]');
+      c.setAttribute('stroke-dasharray', (len - 2).toFixed(2) + ' 400');
+      c.setAttribute('stroke-dashoffset', (-start).toFixed(2));
+      start += len;
+      document.querySelector('#ad-acc .acc-item[data-k="' + k + '"] .rt').textContent = f1(d.shares[k]) + '%';
+    });
+    /* строка «Атласа» */
+    var flag = atlasItem.querySelector('.flag');
+    flag.className = 'flag ' + d.flag.cls; flag.textContent = d.flag.t;
+    var g = d.gauge;
+    atlasItem.querySelector('.g-track').setAttribute('aria-label', g.aria);
+    var fill = atlasItem.querySelector('.g-fill');
+    fill.style.width = g.fill + '%';
+    fill.style.background = g.over ? 'linear-gradient(90deg,var(--atlas) 0 ' + (80 / g.fill * 100).toFixed(1) + '%,var(--bad) ' + (80 / g.fill * 100).toFixed(1) + '%)' : '';
+    var room = atlasItem.querySelector('.g-room');
+    room.className = 'g-room ' + g.room.cls;
+    room.style.left = g.room.left + '%'; room.style.width = g.room.width + '%';
+    room.querySelector('span').textContent = g.room.t;
+    var st = atlasItem.querySelectorAll('.stat');
+    st[0].querySelector('small').textContent = d.stat1.l;
+    st[0].querySelector('b').textContent = d.stat1.v;
+    st[0].querySelector('b').className = d.stat1.cls + ' num';
+    st[0].querySelector('em').textContent = d.stat1.e;
+    st[1].querySelector('b').textContent = d.stat2;
+    atlasItem.querySelector('.mean p').innerHTML = d.mean;
+    document.querySelector('#ad-acc .acc-item[data-k="cash"] .acc-note').textContent = d.cashNote;
+    adFocus(s.focus);
+  }
+
+  items.forEach(function(it){
+    it.querySelector('.acc-h').addEventListener('click', function(){
+      adFocus(it.classList.contains('open') ? null : it.dataset.k);
+    });
+  });
+  adAlert.addEventListener('click', function(){ adFocus('atlas'); });
+  document.querySelectorAll('.scen button').forEach(function(b){
+    b.addEventListener('click', function(){ adScenario(b.dataset.s); });
+  });
+  adScenario('self');
+
+  function f1(n){ return (Math.round(n * 10) / 10).toString().replace('.', ','); }
+  function eur(n){ return Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' €'; }
+
+  /* Экран 2: целевая доля */
+  var r2 = document.getElementById('s2-range');
+  function upd2(){
+    var t = parseFloat(r2.value), sell = 1850 - t * 100;
+    document.getElementById('s2-t').textContent = f1(t) + '%';
+    document.getElementById('s2-a').style.flex = t;
+    document.getElementById('s2-c').style.flex = 15 + (18.5 - t);
+    document.getElementById('s2-sell').textContent = sell > 0 ? '≈ ' + eur(sell) : 'не нужно';
+    document.getElementById('s2-cash').textContent = eur(1500 + sell);
+    document.getElementById('s2-loss').textContent = '−' + eur(t * 10);
+    document.getElementById('s2-fee').textContent = (sell * 0.001).toFixed(2).replace('.', ',') + ' €';
+    var go = document.getElementById('s2-go');
+    go.textContent = sell > 0 ? 'К подтверждению: продать ≈ ' + eur(sell) : 'Доля не меняется';
+    go.setAttribute('aria-disabled', sell > 0 ? 'false' : 'true');
+    go.style.opacity = sell > 0 ? '' : '.45';
+  }
+  r2.addEventListener('input', upd2); upd2();
+
+  /* Экран 3: лимит */
+  var r3 = document.getElementById('s3-range'), warnBefore = 2, warnOn = true;
+  var assets = [['Атлас', 18.5], ['Линия', 5.5], ['Север', 4]];
+  function upd3(){
+    var L = parseFloat(r3.value);
+    document.getElementById('s3-v').textContent = L + '%';
+    document.getElementById('s3-l').style.left = ((L - 5) / 35 * 100) + '%';
+    document.getElementById('s3-save').textContent = L === 20 ? 'Оставить лимит 20%' : 'Сохранить лимит ' + L + '%';
+    document.querySelectorAll('#s3-presets .pchip').forEach(function(c){ c.setAttribute('aria-pressed', +c.dataset.v === L ? 'true' : 'false'); });
+    document.getElementById('s3-list').innerHTML = assets.map(function(a){
+      var room = L - a[1], cls, txt;
+      if (room < 0) { cls = 'bad'; txt = 'выше на ' + f1(-room) + ' п.п.'; }
+      else if (warnOn && room <= warnBefore) { cls = 'warn'; txt = 'близко, запас ' + f1(room) + ' п.п.'; }
+      else { cls = 'ok'; txt = 'запас ' + f1(room) + ' п.п.'; }
+      return '<div><span class="nm">' + a[0] + '</span><span class="pc">' + f1(a[1]) + '%</span><span class="badge ' + cls + '">' + txt + '</span></div>';
+    }).join('');
+  }
+  r3.addEventListener('input', upd3);
+  document.querySelectorAll('#s3-presets .pchip').forEach(function(c){
+    c.addEventListener('click', function(){ r3.value = c.dataset.v; upd3(); });
+  });
+  document.querySelectorAll('#s3-warn .pchip').forEach(function(c){
+    c.addEventListener('click', function(){
+      warnBefore = +c.dataset.w;
+      document.querySelectorAll('#s3-warn .pchip').forEach(function(o){ o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
+      upd3();
+    });
+  });
+  document.getElementById('s3-sw').addEventListener('click', function(){
+    warnOn = !warnOn;
+    this.setAttribute('aria-checked', warnOn ? 'true' : 'false');
+    document.getElementById('s3-warn').style.opacity = warnOn ? '' : '.4';
+    upd3();
+  });
+  upd3();
+
+  /* Экран 4: подсказки в чате */
+  document.querySelectorAll('#s4-sugg .pchip').forEach(function(c){
+    c.addEventListener('click', function(){ var i = document.getElementById('s4-in'); i.value = c.textContent; i.focus(); });
+  });
+})();
+</script>

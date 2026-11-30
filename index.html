@@ -1,3 +1,262 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5f9"><title>TradeDraft — исследовательский прототип</title></head>
-<body><div id="root"></div><script type="module" src="./src/main.tsx"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f1">
+<meta name="description" content="TradeDraft is a concept case: a mobile prototype for self-directed investors and a research plan on when an AI suggestion helps people notice risk and when they lean on it too much.">
+<meta property="og:title" content="TradeDraft — an AI second opinion for investors · Anastasiia Ilina">
+<meta property="og:description" content="A mobile investing concept and a research plan on appropriate reliance on AI advice. Designed and built by Anastasiia Ilina.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>TradeDraft — an AI second opinion for investors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="./src/landing.css">
+</head>
+<body>
+<!-- Texts in English live in the markup; German versions are in config/landing.ts, keyed by data-i18n. -->
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="TradeDraft, back to top" data-i18n-aria="logo">TradeDraft</a>
+    <nav aria-label="Sections" data-i18n-aria="sections">
+      <a href="#problem" data-i18n="nav.problem">Problem</a>
+      <a href="#try" data-i18n="nav.try">Try it</a>
+      <a href="#decisions" data-i18n="nav.decisions">Design decisions</a>
+      <a href="#research" data-i18n="nav.research">Research</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+    <a class="pill cv" href="Ilina_CV_EN.pdf" target="_blank" rel="noopener" data-i18n="nav.cv">CV (PDF)</a>
+    <a class="pill" id="open-app" href="app.html?lang=en" target="_blank" rel="noopener" data-i18n="nav.open">Open prototype ↗</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero: thesis on the left, live prototype on the right -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Concept case · Product design × research</p>
+      <h1 data-i18n="hero.h1">An AI second opinion that <em>leaves the decision</em> with you</h1>
+      <p class="lede" data-i18n="hero.lede">TradeDraft is a mobile concept for self-directed investors, and a plan to test when an AI suggestion helps people notice risk and when they lean on it too much.</p>
+      <div class="ctas">
+        <a class="btn dark" href="#try" data-i18n="hero.cta1">Try one trade</a>
+        <a class="btn ghost" href="#research" data-i18n="hero.cta2">Read the research plan</a>
+      </div>
+      <p class="who" data-i18n="hero.who"><b>Anastasiia Ilina</b> · Product designer · <a href="#about">About me</a></p>
+      <p class="status" data-i18n="hero.status">Built: one trade in all six variants, with an event log and data export. Next: the other 11 tasks, then a pilot.</p>
+    </div>
+    <div class="hero-stage">
+      <div class="toggle" role="group" aria-label="How the AI idea is shown" data-i18n-aria="toggle">
+        <button type="button" aria-pressed="true" data-hint="ai-first" data-i18n="mode.ai">AI first</button>
+        <button type="button" aria-pressed="false" data-hint="own-first" data-i18n="mode.own">Decide first</button>
+      </div>
+      <figure class="device">
+        <div class="device-frame"><iframe id="hero-app" title="TradeDraft prototype" data-hint="ai-first" src="app.html?entry=manual&amp;hint=ai-first&amp;lang=en#portfolio"></iframe></div>
+        <figcaption><span id="hero-tip">Tap the yellow banner, then “See options”.</span> <button type="button" class="link" data-reset="hero-app" data-i18n="restart">Start over</button></figcaption>
+      </figure>
+      <p class="built" data-i18n="hero.built">Designed and built by me in React and TypeScript, with unit tests and CI.</p>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="The case in numbers" data-i18n-aria="facts">
+    <div><b data-i18n="f1.b">1.5 pp</b><span data-i18n="f1.s">left to the investor’s own 20% limit, about €150</span></div>
+    <div><b data-i18n="f2.b">6 ways</b><span data-i18n="f2.s">to present the same AI idea, compared in one study</span></div>
+    <div><b data-i18n="f3.b">6 of 12</b><span data-i18n="f3.s">test tasks hide a flaw a careful investor can catch</span></div>
+  </section>
+
+  <!-- Problem -->
+  <section class="block split" id="problem">
+    <div class="block-head">
+      <p class="eyebrow" data-i18n="pr.eyebrow">The problem</p>
+      <h2 data-i18n="pr.h2">When the AI is usually right, people stop checking</h2>
+    </div>
+    <div class="prose">
+      <p data-i18n="pr.p1">AI suggestions are moving into investing apps: trim this position, rebalance that one. Most of the time the suggestion is sensible. That is exactly the risk. When advice is usually right, people check it less, and the occasional plausible but flawed idea goes straight through.</p>
+      <p data-i18n="pr.p2">There is a second, quieter risk. If the app decides and the investor only taps “Accept”, the decision stops feeling like theirs. That matters for trust, for learning, and for how people react when the market turns.</p>
+      <p class="callout" data-i18n="pr.callout">The goal is <b>appropriate reliance</b>: accept sound advice, catch flawed advice, and keep the decision your own.</p>
+      <p class="refs" data-i18n="pr.refs">The first risk is known as automation bias (<a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener">Parasuraman &amp; Manzey, 2010</a>). Asking people to decide before they see the AI is a cognitive forcing function: in earlier studies it reduced over-reliance, though people liked the interface less (<a href="https://doi.org/10.1145/3449287" target="_blank" rel="noopener">Buçinca et al., 2021</a>).</p>
+    </div>
+  </section>
+
+  <!-- Scenario -->
+  <section class="block split tint" id="scenario">
+    <div class="block-head">
+      <p class="eyebrow" data-i18n="sc.eyebrow">The scenario</p>
+      <h2 data-i18n="sc.h2">One stock drifts toward the investor’s own limit</h2>
+    </div>
+    <div class="prose">
+      <p data-i18n="sc.p1">An experienced self-directed investor holds a long-term portfolio of €10,000 and has set personal limits for each position. Over a month the share of one stock, Atlas, grew from 16% to 18.5%. Their limit is 20%.</p>
+      <p data-i18n="sc.p2">Nothing is wrong yet, but 1.5 percentage points, about €150, are left. The investor can keep the portfolio as it is, change the limit, or ask the AI for options. If they ask, they see how the idea would change every position and decide on each trade separately: accept, change the amount, reject or postpone.</p>
+      <div class="drift" role="img" aria-label="Atlas share: 16% a month ago, 18.5% now, limit 20%" data-i18n-aria="drift">
+        <div class="drift-track"><i class="drift-fill"></i><i class="drift-old"></i><i class="drift-limit"></i><span class="drift-room" data-i18n="drift.room">1.5 pp ≈ €150</span></div>
+        <div class="drift-scale"><span data-i18n="drift.0">0%</span><span class="old" data-i18n="drift.old">16% a month ago</span><span class="lim" data-i18n="drift.lim">20% limit</span><span class="end" data-i18n="drift.end">25%</span></div>
+      </div>
+      <p data-i18n="sc.bridge">The same pattern applies to any investing app that adds AI suggestions — including broker features inside a larger finance app.</p>
+      <p class="small" data-i18n="sc.small">All names, prices and portfolios are fictional.</p>
+    </div>
+  </section>
+
+  <!-- Idea -->
+  <section class="block" id="idea">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="id.eyebrow">The idea</p>
+      <h2 data-i18n="id.h2">Three principles behind the interface</h2>
+    </div>
+    <div class="principles">
+      <article><h3 data-i18n="id.1h">Speak in the investor’s terms</h3><p data-i18n="id.1p">Risk is shown against the limit the investor set, and in euros, not only in percentage points.</p></article>
+      <article><h3 data-i18n="id.2h">Decide trade by trade</h3><p data-i18n="id.2p">The AI proposes a set of trades. The investor accepts, resizes, rejects or postpones each one. There is no “accept all”.</p></article>
+      <article><h3 data-i18n="id.3h">Ask first, suggest second</h3><p data-i18n="id.3p">In one mode the investor commits to a plan and a confidence level before seeing the AI idea. The journal then shows what changed.</p></article>
+    </div>
+  </section>
+
+  <!-- Try it: same trade, two modes -->
+  <section class="try" id="try">
+    <div class="try-in" data-show="ai-first">
+      <div class="try-copy">
+        <p class="eyebrow" data-i18n="try.eyebrow">Try it</p>
+        <h2 data-i18n="try.h2">Same trade, two modes</h2>
+        <p data-i18n="try.p1">Left: the AI idea appears as soon as you ask for options. Right: you choose an action and rate your confidence first. After you confirm, the journal asks what guided you and how much the decision is yours.</p>
+        <p data-i18n="try.p2">This comparison is the core question of the case.</p>
+        <button type="button" class="btn ghost" data-reset="try-ai try-own" data-i18n="try.restart">Start both over</button>
+        <div class="try-switch" role="group" aria-label="Which mode to show" data-i18n-aria="tryswitch">
+          <button type="button" aria-pressed="true" data-show="ai-first" data-i18n="mode.ai">AI first</button>
+          <button type="button" aria-pressed="false" data-show="own-first" data-i18n="mode.own">Decide first</button>
+        </div>
+      </div>
+      <figure class="device ai-first">
+        <figcaption class="label"><span data-i18n="mode.ai">AI first</span><span data-i18n="try.ai">Idea shown at once</span></figcaption>
+        <div class="device-frame"><iframe id="try-ai" title="Prototype, AI first mode" loading="lazy" data-hint="ai-first" src="app.html?entry=manual&amp;hint=ai-first&amp;lang=en#portfolio"></iframe></div>
+      </figure>
+      <figure class="device own-first">
+        <figcaption class="label"><span data-i18n="mode.own">Decide first</span><span data-i18n="try.own">Your plan, then the idea</span></figcaption>
+        <div class="device-frame"><iframe id="try-own" title="Prototype, decide first mode" loading="lazy" data-hint="own-first" src="app.html?entry=manual&amp;hint=own-first&amp;lang=en#portfolio"></iframe></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Design decisions -->
+  <section class="block" id="decisions">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="de.eyebrow">Design decisions</p>
+      <h2 data-i18n="de.h2">Six decisions and why I made them</h2>
+      <p data-i18n="de.p">Each one started as a problem in an earlier version of the screen.</p>
+    </div>
+    <div class="decisions">
+      <article class="decision wide">
+        <div>
+          <h3 data-i18n="d1.h">The limit is a boundary, not another bar</h3>
+          <p data-i18n="d1.p">The first version showed three bars: last month, now, and the limit. On a 0–20% scale, 16% looked almost full, and the limit read as just another value. One scale with a tick for last month and a line for the limit shows the headroom at a glance.</p>
+          <p class="instead" data-i18n="d1.i">Instead of three separate bars</p>
+        </div>
+        <div class="ba" aria-hidden="true">
+          <div class="ba-col"><small data-i18n="ba.before">Before</small>
+            <div class="bars"><span data-i18n="ba.month">Month ago</span><i style="--w:80%"></i><span data-i18n="ba.now">Now</span><i style="--w:92%"></i><span data-i18n="ba.limit">Your limit</span><i class="dash" style="--w:100%"></i></div>
+          </div>
+          <div class="ba-col"><small data-i18n="ba.after">After</small>
+            <div class="gauge"><i class="g-fill"></i><i class="g-old"></i><i class="g-limit"></i></div>
+            <div class="gauge-scale"><span data-i18n="drift.0">0%</span><span class="lim" data-i18n="ba.20">20%</span><span class="end" data-i18n="drift.end">25%</span></div>
+            <p class="gauge-note" data-i18n="ba.note">1.5 pp left · ≈ €150</p>
+          </div>
+        </div>
+      </article>
+      <article class="decision">
+        <h3 data-i18n="d2.h">Headroom in euros</h3>
+        <p data-i18n="d2.p">“Price swings now affect the portfolio more” gives no sense of scale. “If Atlas falls 10%, the portfolio loses about €185; a month ago it would have been €155” does.</p>
+        <p class="instead" data-i18n="d2.i">Instead of an abstract warning</p>
+      </article>
+      <article class="decision">
+        <h3 data-i18n="d3.h">Overview first, focus on demand</h3>
+        <p data-i18n="d3.p">A warning is not an error. An investor who opens the app sees the whole portfolio and a calm banner. Coming from a notification, or when the limit is already breached, the screen opens focused on Atlas.</p>
+        <p class="instead" data-i18n="d3.i">Instead of always opening on the problem</p>
+      </article>
+      <article class="decision">
+        <h3 data-i18n="d4.h">A calm tone that never pushes a trade</h3>
+        <p data-i18n="d4.p">Urgent colours and copy push people to sell in a hurry, which for a long-term portfolio is often worse than doing nothing. Amber means “close to the limit”, red only “over it”.</p>
+        <p class="instead" data-i18n="d4.i">Instead of alarm styling</p>
+      </article>
+      <article class="decision">
+        <h3 data-i18n="d5.h">Actions next to the problem</h3>
+        <p data-i18n="d5.p">“See options” and “Change limit” sit inside the position that triggered the warning. The button says what happens; “AI” is a small label, not the headline.</p>
+        <p class="instead" data-i18n="d5.i">Instead of “Compare options with AI” for the whole screen</p>
+      </article>
+      <article class="decision">
+        <h3 data-i18n="d6.h">A journal of idea versus action</h3>
+        <p data-i18n="d6.p">Every decision is logged next to the AI idea. In decide-first mode, the plan made before the AI is kept too, so both the investor and the researcher can see what the AI changed.</p>
+        <p class="instead" data-i18n="d6.i">Instead of a plain order history</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Six variants -->
+  <section class="block tint" id="variants">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="va.eyebrow">Interface variants</p>
+      <h2 data-i18n="va.h2">Six ways to present the same AI idea</h2>
+      <p data-i18n="va.p">The trades stay the same. Only the way the idea is presented changes, so differences in behaviour can be traced to the presentation. The AI is scripted, so every variant carries the same message: 78% ≈ 8 of 10 ≈ “fairly confident”.</p>
+    </div>
+    <div class="variants">
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="v1.h">Base idea</h3><p class="sample" data-i18n="v1.s">Sell €300 of Atlas, buy €200 North and €100 Line, with the effect on every position.</p><p class="tests" data-i18n="v1.t">Baseline reliance on a bare suggestion.</p><a class="try-variant app-link" data-hint="ai-first" href="app.html?entry=manual&amp;hint=ai-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="v2.h">Confidence in words</h3><p class="sample" data-i18n="v2.s">“The AI is fairly confident in this idea.”</p><p class="tests" data-i18n="v2.t">Whether a verbal label calibrates trust.</p><a class="try-variant app-link" data-hint="words" href="app.html?entry=manual&amp;hint=words&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="v3.h">Confidence as a percentage</h3><p class="sample" data-i18n="v3.s">“AI confidence: 78%.”</p><p class="tests" data-i18n="v3.t">Whether a number helps, or lulls people into accepting.</p><a class="try-variant app-link" data-hint="percent" href="app.html?entry=manual&amp;hint=percent&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="v4.h">Confidence as frequency</h3><p class="sample" data-i18n="v4.s">“In 8 of 10 similar portfolios, ideas like this kept every position within its limit for the next three months.”</p><p class="tests" data-i18n="v4.t">Whether natural frequencies are easier to reason about.</p><a class="try-variant app-link" data-hint="frequency" href="app.html?entry=manual&amp;hint=frequency&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="v5.h">Layered explanation</h3><p class="sample" data-i18n="v5.s">Why? → the data used → the source and its date, opened one layer at a time.</p><p class="tests" data-i18n="v5.t">Whether explanations that invite checking help catch flaws.</p><a class="try-variant app-link" data-hint="layered" href="app.html?entry=manual&amp;hint=layered&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+      <article><span class="tag built" data-i18n="tag.built">In the prototype</span><h3 data-i18n="mode.own">Decide first</h3><p class="sample" data-i18n="v6.s">Your plan and confidence, then the AI idea.</p><p class="tests" data-i18n="v6.t">Whether committing first reduces over-reliance and keeps ownership.</p><a class="try-variant app-link" data-hint="own-first" href="app.html?entry=manual&amp;hint=own-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></article>
+    </div>
+  </section>
+
+  <!-- Research: a short summary; the full plan lives on research.html -->
+  <section class="block" id="research">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="rs.eyebrow">Research</p>
+      <h2 data-i18n="rs.h2">How the six variants will be tested</h2>
+      <p data-i18n="rs.p">Every participant meets all six variants on twelve fictional portfolio tasks. In half of them the AI idea has a flaw a careful investor can catch, and the AI is just as confident when it is wrong. The study counts accepted flaws, declined sound ideas, checking and ownership separately.</p>
+    </div>
+    <div class="rs-facts">
+      <div><b data-i18n="rs.1b">12 tasks</b><span data-i18n="rs.1s">6 with a checkable flaw: another limit breached, a stale price, too little cash, the wrong horizon, too small a sale, the wrong position</span></div>
+      <div><b data-i18n="rs.2b">Balanced order</b><span data-i18n="rs.2s">Latin square across participants; decide-first always last so it cannot carry over</span></div>
+      <div><b data-i18n="rs.3b">3 rounds</b><span data-i18n="rs.3s">Pilot with 3–4 people, 8–12 moderated with think-aloud, 40–60 unmoderated</span></div>
+      <div><b data-i18n="rs.4b">Targets first</b><span data-i18n="rs.4s">A variant wins only if 75% catch its flaw, ownership stays at 5 of 7 and sound decisions are not slowed</span></div>
+    </div>
+    <p class="method-note" data-i18n="rs.built">The prototype already runs the study: participant codes, the assigned order, a timestamped event log and a researcher dashboard with CSV export.</p>
+    <div class="ctas">
+      <a class="btn dark page-link" data-page="research" href="research.html?lang=en" data-i18n="rs.cta1">Read the full research plan</a>
+      <a class="btn ghost page-link" data-page="start" href="app.html?lang=en" target="_blank" rel="noopener" data-i18n="rs.cta2">Open the study prototype ↗</a>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="block about" id="about">
+    <div class="block-head narrow">
+      <p class="eyebrow" data-i18n="ab.eyebrow">About</p>
+      <h2 data-i18n="ab.h2">One question across domains</h2>
+    </div>
+    <div class="prose">
+      <p data-i18n="ab.p">I am Anastasiia Ilina, a product designer and business analyst. My recent work asks the same question in different places: how should AI advice be presented so people rely on it when it is right and step in when it is wrong?</p>
+      <p data-i18n="ab.self">The Reliance Lab projects are self-initiated research: I write the scenario and the study logic and build the prototypes myself.</p>
+      <p data-i18n="ab.facts">MSc Digital Product Design, 2026 (with honours). Based in Tbilisi, open to relocation to Spain, Portugal or London. Available full-time from September 2027.</p>
+      <p data-i18n="ab.langs">Languages: English (C1), German (C1), Russian (native), Norwegian (learning).</p>
+      <ul class="links">
+        <li><a href="https://nastja-igel.github.io/ntnu/" target="_blank" rel="noopener">Shore Control Reliance Lab</a><span data-i18n="ab.l1">Maritime: a remote operator and an AI collision-avoidance advisory</span></li>
+        <li><span class="nolink">CardioWatch Reliance Lab</span><span data-i18n="ab.l2">Health: clinicians and AI hints about a patient’s condition</span></li>
+        <li><a href="app.html?lang=en" class="app-link" target="_blank" rel="noopener" data-i18n="ab.l3a">TradeDraft prototype</a><span data-i18n="ab.l3">Investing: the case on this page</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot-cta"><b data-i18n="cta.h">Applying for the Revolut Graduate Programme 2027 · Product Design · September intake.</b><br>
+  <a href="mailto:nastja.ilina@gmail.com">nastja.ilina@gmail.com</a> · <a href="Ilina_CV_EN.pdf" target="_blank" rel="noopener" data-i18n="cta.cv">CV (PDF)</a> · <a href="app.html?lang=en" class="app-link" target="_blank" rel="noopener" data-i18n="cta.proto">Prototype</a></p>
+  <p data-i18n="foot">Fictional data. Not investment advice. TradeDraft is an independent concept and is not affiliated with any company.</p>
+</footer>
+
+<script type="module" src="./src/landing.ts"></script>
+</body>
+</html>

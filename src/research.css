@@ -1,0 +1,349 @@
+/* Own decision before the AI idea, authorship questions, demo settings */
+.own {
+  display: grid;
+  gap: 10px;
+}
+.own fieldset,
+.authorship fieldset,
+.demo-sheet fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.own legend,
+.authorship legend,
+.demo-sheet legend {
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.own-options {
+  display: grid;
+  gap: 2px;
+  padding: 16px 12px 12px;
+}
+.own-options legend {
+  padding: 0 4px;
+}
+.own-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.own-option:has(input:checked) {
+  background: #254035;
+  box-shadow: inset 0 0 0 1px #82bc99;
+}
+.own-option input {
+  appearance: none;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  border-radius: 50%;
+  border: 2px solid #6d7a78;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+.own-option input:checked {
+  border-color: #9debc8;
+}
+.own-option input:checked::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9debc8;
+}
+.own-option input:focus-visible {
+  outline: 3px solid #6482f6;
+  outline-offset: 2px;
+}
+.own-option b {
+  display: block;
+  font-size: 15px;
+}
+.own-option small {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.own-option.compact {
+  padding-block: 8px;
+}
+.own-amount {
+  display: grid;
+  gap: 6px;
+  margin: 8px 10px 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.own-amount input {
+  font-size: 22px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--blue);
+  border-radius: 9px 9px 0 0;
+  background: #283234;
+  color: white;
+  width: 100%;
+}
+.own-amount small {
+  font-size: 13px;
+}
+.own-confidence {
+  padding: 16px;
+}
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.scale.seven {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.scale button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #263131;
+  color: #e1e9e6;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.scale button[aria-checked="true"] {
+  background: #c3f9de;
+  color: #122b20;
+}
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.scale-ends span:last-child {
+  text-align: right;
+}
+.own .note {
+  margin: 2px 4px 0;
+}
+.own-summary {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 10px;
+  border: 1px solid #37473f;
+  background: #1a2623;
+}
+.own-summary small {
+  font-size: 12px;
+  color: #b7c9be;
+  font-weight: 550;
+}
+.own-summary b {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.own-conf {
+  font-size: 13px;
+  color: var(--muted);
+}
+.authorship {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.authorship h2 {
+  margin-bottom: -4px;
+}
+.authorship legend {
+  font-size: 15px;
+  font-weight: 550;
+  color: #dfe8e4;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: #263131;
+  color: #e1e9e6;
+  font-size: 14px;
+  font-weight: 500;
+}
+.chips button[aria-pressed="true"] {
+  background: #254035;
+  color: #a6f1ca;
+  box-shadow: inset 0 0 0 1px #82bc99;
+}
+.authorship.done {
+  gap: 6px;
+}
+.authorship.done p {
+  font-size: 15px;
+  color: #dfe8e4;
+}
+.change {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.change h2 {
+  margin-bottom: 2px;
+}
+.change-row {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.change-row:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.change-row small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.change-row b {
+  font-size: 15px;
+  font-weight: 550;
+}
+.change-verdict {
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #263131;
+  font-size: 14px;
+  color: #e1e9e6;
+}
+.change-verdict.moved {
+  background: #2c2a1f;
+  color: #ffe1b0;
+}
+button.demo {
+  border: 1px solid #37473f;
+  cursor: pointer;
+  min-height: 32px;
+}
+.demo-sheet {
+  display: grid;
+  gap: 14px;
+}
+.demo-sheet .sheet-head {
+  margin-bottom: -4px;
+}
+.demo-sheet fieldset {
+  display: grid;
+  gap: 2px;
+}
+.demo-sheet .own-option {
+  display: flex;
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.demo-sheet .note {
+  margin: 0;
+}
+/* AI confidence and explanation variants on the proposal screen */
+.hint {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #34413c;
+}
+.hint small {
+  font-size: 12px;
+  color: #b7c9be;
+  font-weight: 550;
+}
+.hint p {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #e9f0ed;
+}
+.hint-meter {
+  height: 8px;
+  border-radius: 4px;
+  background: #263131;
+  overflow: hidden;
+}
+.hint-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #9debc8;
+}
+.hint-dots {
+  display: flex;
+  gap: 5px;
+}
+.hint-dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #263131;
+  box-shadow: inset 0 0 0 1px #3a4744;
+}
+.hint-dots i.on {
+  background: #9debc8;
+  box-shadow: none;
+}
+.hint.layered .text-action {
+  justify-self: start;
+  padding: 0 2px;
+  min-height: 40px;
+}
+.hint-data {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  font-size: 13px;
+}
+.hint-data li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.hint-data li span:last-child {
+  color: var(--muted);
+  min-width: 70px;
+  text-align: right;
+}
+.hint-source {
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+/* Study mode: closing card with the data download */
+.study-end {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.study-end p {
+  font-size: 15px;
+  color: #dfe8e4;
+}
+.export-link {
+  justify-self: start;
+}

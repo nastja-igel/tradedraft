@@ -1,0 +1,79 @@
+import {lang, langs, t} from '../../config/i18n'
+import {loadSessions} from './store'
+import './study.css'
+
+/* Start screen of the prototype, as in Shore Control: three doors —
+   explore the app, run a study session, open the researcher dashboard. */
+export function Start() {
+  const recent = loadSessions()
+    .sort((a, b) => b.started - a.started)
+    .slice(0, 3)
+  const here = (l: string) => location.pathname + '?lang=' + l
+  return (
+    <main className="start">
+      <header className="start-head">
+        <div className="start-brand">
+          <span className="app-mark" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <b>TradeDraft</b>
+        </div>
+        <nav className="study-seg" aria-label={t('Language', 'Sprache')}>
+          {langs.map((l) => (
+            <a key={l} href={here(l)} aria-current={l === lang ? 'true' : undefined}>
+              {l.toUpperCase()}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <h1>{t('An AI second opinion for investors', 'Eine KI-Zweitmeinung für Anleger')}</h1>
+      <p className="study-lede">
+        {t(
+          'A research prototype: when does an AI suggestion help people notice risk, and when do they lean on it too much? Fictional data, not investment advice.',
+          'Ein Forschungsprototyp: Wann hilft ein KI-Vorschlag, Risiken zu erkennen, und wann verlassen sich Menschen zu sehr darauf? Fiktive Daten, keine Anlageberatung.'
+        )}
+      </p>
+      <div className="doors">
+        <a className="door" href={'app.html?entry=manual&hint=ai-first&lang=' + lang + '#portfolios'}>
+          <span className="door-tag">{t('For everyone', 'Für alle')}</span>
+          <b>{t('Explore the app', 'App erkunden')}</b>
+          <span>
+            {t(
+              'Walk through one trade at your own pace. Switch between the six ways of showing the AI idea under “Demo”.',
+              'Einen Trade in eigenem Tempo durchgehen. Unter „Demo“ zwischen den sechs Darstellungen der KI-Idee wechseln.'
+            )}
+          </span>
+        </a>
+        <a className="door" href="#study">
+          <span className="door-tag">{t('For a session', 'Für eine Sitzung')}</span>
+          <b>{t('Run a study session', 'Studiensitzung starten')}</b>
+          <span>
+            {t(
+              'Enter a participant code and hand the device over: a short briefing, then 12 tasks in an assigned order, about 15 minutes.',
+              'Code eingeben und das Gerät weitergeben: eine kurze Einführung, dann 12 Aufgaben in fester Reihenfolge, etwa 15 Minuten.'
+            )}
+          </span>
+        </a>
+        <a className="door" href="#dashboard">
+          <span className="door-tag">{t('For the researcher', 'Für Forschende')}</span>
+          <b>{t('Researcher dashboard', 'Dashboard für Forschende')}</b>
+          <span>{t('Results by variant, every session in detail, CSV and JSON exports.', 'Ergebnisse je Variante, jede Sitzung im Detail, Export als CSV und JSON.')}</span>
+          {recent.length > 0 && (
+            <ul className="door-recent">
+              {recent.map((s) => (
+                <li key={s.id}>
+                  {s.participant} · {s.status === 'finished' ? t('finished', 'fertig') : t('in progress · ', 'läuft · ') + s.trials.length + ' / ' + s.sequence.length}
+                </li>
+              ))}
+            </ul>
+          )}
+        </a>
+      </div>
+      <p className="study-lede small">
+        <a href={'index.html?lang=' + lang}>{t('About the case ↗', 'Über den Fall ↗')}</a>
+      </p>
+    </main>
+  )
+}

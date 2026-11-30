@@ -1,0 +1,28 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["src/**", "config/**", "scripts/**", "*.ts", "*.json", ".github/**", "!package-lock.json", "!**/*.test-d.ts"]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 220 },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "jsxQuoteStyle": "double", "semicolons": "asNeeded", "trailingCommas": "none", "bracketSpacing": false }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "useKeyWithClickEvents": "off",
+        "noNoninteractiveElementInteractions": "off",
+        "useSemanticElements": "off",
+        "noSvgWithoutTitle": "off",
+        "noAutofocus": "off"
+      },
+      "style": { "useTemplate": "off", "noNonNullAssertion": "off", "useConst": "error", "noDescendingSpecificity": "off" },
+      "complexity": { "noImportantStyles": "off" },
+      "suspicious": { "noArrayIndexKey": "off", "noExplicitAny": "warn" },
+      "correctness": { "useExhaustiveDependencies": "warn" }
+    }
+  }
+}

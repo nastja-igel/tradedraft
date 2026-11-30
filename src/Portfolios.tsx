@@ -1,27 +1,69 @@
-import { useState } from 'react'
-import { PortfolioHistory } from './PortfolioHistory'
-import { scenario } from '../config/scenario'
+import {useState} from 'react'
+import {money, pc, t} from '../config/i18n'
+import {previousShares, reserve, scenario} from '../config/scenario'
+import {PortfolioHistory} from './PortfolioHistory'
 
-export const drift = { previous:16, current:scenario.trades[0].holding*100/scenario.total }
-const format = (n:number) => n.toLocaleString('ru-RU')
-const reserve = 3200
+export const drift = {previous: previousShares[0], current: (scenario.trades[0].holding * 100) / scenario.total}
 
-export function Portfolios({open,seen,dismiss,hasJournal,openJournal}:{open:()=>void,seen:boolean,dismiss:()=>void,hasJournal:boolean,openJournal:()=>void}) {
-  const [expanded,setExpanded]=useState(false)
-  return <><div className="screen hub"><h1>Мои портфели</h1>
-    <PortfolioHistory/>
-    <div className="card portfolio-list">
-    <button className="portfolio-item" onClick={open}><i className="portfolio-symbol growth" aria-hidden="true"><i/></i><span><b>Долгосрочный</b><small>Акции и ETF</small></span><strong>{format(scenario.total)} €</strong><i className="chevron" aria-hidden="true"/></button>
-    {!seen && <aside className="event-pop" aria-labelledby="event-title">
-      <div className="event-copy">
-        <small>Изменение доли</small>
-        <p id="event-title">Доля «Атласа» выросла с {format(drift.previous)}% до {format(drift.current)}% за месяц.</p>
-        <button className="event-link" onClick={open}>Посмотреть</button>
+export function Portfolios({open, seen, dismiss, hasJournal, openJournal}: {open: (fromNotice: boolean) => void; seen: boolean; dismiss: () => void; hasJournal: boolean; openJournal: () => void}) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <div className="screen hub">
+      <h1>{t('My portfolios', 'Meine Portfolios')}</h1>
+      <PortfolioHistory />
+      <div className="card portfolio-list">
+        <button type="button" className="portfolio-item" onClick={() => open(false)}>
+          <i className="portfolio-symbol growth" aria-hidden="true">
+            <i />
+          </i>
+          <span>
+            <b>{t('Long-term', 'Langfristig')}</b>
+            <small>{t('Stocks and ETFs', 'Aktien und ETFs')}</small>
+          </span>
+          <strong>{money(scenario.total)}</strong>
+          <i className="chevron" aria-hidden="true" />
+        </button>
+        {!seen && (
+          <aside className="event-pop" aria-labelledby="event-title">
+            <div className="event-copy">
+              <small>{t('Share change', 'Anteil verändert')}</small>
+              <p id="event-title">
+                {t(
+                  'Atlas grew from ' + pc(drift.previous) + ' to ' + pc(drift.current) + ' of the portfolio this month.',
+                  'Atlas ist diesen Monat von ' + pc(drift.previous) + ' auf ' + pc(drift.current) + ' des Portfolios gestiegen.'
+                )}
+              </p>
+              <button type="button" className="event-link" onClick={() => open(true)}>
+                {t('View', 'Ansehen')}
+              </button>
+            </div>
+            <button type="button" className="event-close" aria-label={t('Close hint', 'Hinweis schließen')} onClick={dismiss}>
+              ×
+            </button>
+          </aside>
+        )}
+        <button type="button" className="portfolio-item" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+          <i className="portfolio-symbol reserve" aria-hidden="true">
+            <i />
+          </i>
+          <span>
+            <b>{t('Reserve', 'Reserve')}</b>
+            <small>{t('Cash', 'Guthaben')}</small>
+          </span>
+          <strong>{money(reserve)}</strong>
+          <i className="chevron" aria-hidden="true" />
+        </button>
+        {expanded && (
+          <div className="reserve-detail">
+            {t('Available: ' + money(reserve) + '. All funds in this portfolio are held in euros.', 'Verfügbar: ' + money(reserve) + '. Alle Mittel in diesem Portfolio werden in Euro gehalten.')}
+          </div>
+        )}
       </div>
-      <button className="event-close" aria-label="Закрыть подсказку" onClick={dismiss}>×</button>
-    </aside>}
-    <button className="portfolio-item" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}><i className="portfolio-symbol reserve" aria-hidden="true"><i/></i><span><b>Резерв</b><small>Денежные средства</small></span><strong>{format(reserve)} €</strong><i className="chevron" aria-hidden="true"/></button>
-    {expanded && <div className="reserve-detail">Доступно {format(reserve)} €. В этом портфеле все средства хранятся в евро.</div>}</div>
-    {hasJournal && <button className="text-action" onClick={openJournal}>Открыть журнал решений</button>}</div>
-  </>
+      {hasJournal && (
+        <button type="button" className="text-action" onClick={openJournal}>
+          {t('Open decision journal', 'Entscheidungsjournal öffnen')}
+        </button>
+      )}
+    </div>
+  )
 }
