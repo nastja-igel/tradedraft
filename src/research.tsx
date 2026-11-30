@@ -257,7 +257,8 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
     onLayer(layer)
   }
   return (
-    <section className="card hint layered" aria-label={t('Why this idea', 'Warum diese Idee')}>
+    // Closed, the explanation is a plain link line; it becomes a card once there is something to read.
+    <section className={'hint layered' + (open > 0 ? ' card' : ' closed')} aria-label={t('Why this idea', 'Warum diese Idee')}>
       {/* Closed, the card is one link; the label appears once there is an explanation to label. */}
       {open > 0 && <small>{t('Explanation', 'Erklärung')}</small>}
       {open < 1 ? (

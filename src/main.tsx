@@ -210,7 +210,8 @@ function AmountSheet({trade, d, cash, close, save}: {trade: Trade; d?: Choice; c
       <form className="sheet-body" onSubmit={submit}>
         <div className="grab" />
         <div className="sheet-head">
-          <h2 id="amount-title">{tx('Trade size', 'Ordergröße')}</h2>
+          {/* Same word as the button that opens it. */}
+          <h2 id="amount-title">{tx('Amount', 'Betrag')}</h2>
           <button className="round" type="button" aria-label={tx('Close', 'Schließen')} onClick={close}>
             ×
           </button>
@@ -338,7 +339,7 @@ function Report({trade, d}: {trade: Trade; d: Choice}) {
         <h3>
           <Asset trade={trade} />
         </h3>
-        <span className="tag">{statuses[d.action]}</span>
+        <span className={'status ' + d.action}>{statuses[d.action]}</span>
       </div>
       <div className="stats">
         <Stat label={tx('AI proposal', 'KI-Vorschlag')} value={direction(trade) + ' ' + money(Math.abs(trade.delta))} />
@@ -667,9 +668,14 @@ function App() {
             <p className="intro" hidden={page === 4 && !journal}>
               {gate
                 ? tx('What would you do with Atlas without a hint? Pick an action and rate how sure you are.', 'Was würdest du ohne Hinweis mit Atlas tun? Wähle eine Aktion und schätze ein, wie sicher du bist.')
-                : page === 4 && !tradeRun
-                  ? tx('Your decision, and two short questions about it.', 'Deine Entscheidung und zwei kurze Fragen dazu.')
-                  : descriptions[page]}
+                : page === 4 && draft.post
+                  ? // Once the answers are saved, the subtitle no longer promises questions.
+                    tradeRun
+                    ? tx('Your decision next to the AI idea.', 'Deine Entscheidung neben der KI-Idee.')
+                    : tx('Your decision and your answers.', 'Deine Entscheidung und deine Antworten.')
+                  : page === 4 && !tradeRun
+                    ? tx('Your decision, and two short questions about it.', 'Deine Entscheidung und zwei kurze Fragen dazu.')
+                    : descriptions[page]}
             </p>
             {page === 0 && (
               <Portfolio

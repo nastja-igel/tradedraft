@@ -130,6 +130,8 @@ summary:focus-visible {
   overscroll-behavior: contain;
   padding: 0 18px 18px;
   scrollbar-width: thin;
+  /* Space for the scrollbar is always kept, so the layout does not jump when content gets shorter. */
+  scrollbar-gutter: stable;
   outline: none;
 }
 .progress {

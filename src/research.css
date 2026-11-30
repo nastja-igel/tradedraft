@@ -315,6 +315,15 @@ button.demo {
   padding: 0 2px;
   min-height: 40px;
 }
+/* Closed: just the link line, no frame around it. */
+.hint.layered.closed {
+  border: 0;
+  margin: -4px 0 6px;
+}
+.hint.layered.closed .text-action {
+  color: #a6f1ca;
+  font-weight: 600;
+}
 .hint-data {
   list-style: none;
   margin: 0;
