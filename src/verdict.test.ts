@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {scenario as s} from '../config/scenario'
 import type {Choice} from './draft'
 import type {OwnDecision} from './research-data'
-import {summarizeChange} from './verdict'
+import {journalSummary, summarizeChange} from './verdict'
 
 const trades = s.trades
 const own = (choice: OwnDecision['choice'], amount: number | null = null): OwnDecision => ({choice, amount, confidence: 3, at: 1})
@@ -55,6 +55,16 @@ describe('summarizeChange', () => {
   })
   it('lists the AI idea with a lower-case lead inside the English sentence', () => {
     const r = summarizeChange(own('keep'), trades, allAccepted)
+    expect(r.idea).toBe('Sell Atlas €300, buy North €200, buy Line €100')
+  })
+})
+
+describe('journalSummary', () => {
+  it('says whether the result matches the AI idea', () => {
+    expect(journalSummary(trades, allAccepted).same).toBe(true)
+    const r = journalSummary(trades, allRejected)
+    expect(r.same).toBe(false)
+    expect(r.final).toBe('No orders')
     expect(r.idea).toBe('Sell Atlas €300, buy North €200, buy Line €100')
   })
 })

@@ -7,16 +7,25 @@ import type {OwnDecision} from './research-data'
    Pure strings, so the comparison logic is unit-tested; ChangeCard in main.tsx only renders it. */
 export type ChangeSummary = {final: string; idea: string; aiAll: boolean; moved: string[]; verdict: string}
 
+const word = (trade: Trade, i: number) => (i && lang === 'en' ? direction(trade).toLowerCase() : direction(trade))
+const list = (items: Trade[], value: (trade: Trade) => number) =>
+  items
+    .filter((trade) => value(trade) !== 0)
+    .map((trade, i) => word(trade, i) + ' ' + trade.name + ' ' + money(Math.abs(value(trade))))
+    .join(', ')
+
+/** One-line result for the journal: what the investor ordered, what the AI suggested, and whether they match. */
+export function journalSummary(trades: Trade[], c: Record<string, Choice | undefined>) {
+  const final = list(trades, (trade) => effect(trade, c[trade.id])) || t('No orders', 'Keine Orders')
+  const idea = list(trades, (trade) => trade.delta)
+  const same = trades.every((trade) => effect(trade, c[trade.id]) === trade.delta)
+  return {final, idea, same}
+}
+
 export function summarizeChange(own: OwnDecision, trades: Trade[], c: Record<string, Choice | undefined>): ChangeSummary {
   const amountOf = (trade: Trade) => effect(trade, c[trade.id])
   const sale = -amountOf(trades[0])
   const buys = trades.slice(1).filter((trade) => amountOf(trade) > 0)
-  const word = (trade: Trade, i: number) => (i && lang === 'en' ? direction(trade).toLowerCase() : direction(trade))
-  const list = (items: Trade[], value: (trade: Trade) => number) =>
-    items
-      .filter((trade) => value(trade) !== 0)
-      .map((trade, i) => word(trade, i) + ' ' + trade.name + ' ' + money(Math.abs(value(trade))))
-      .join(', ')
   const none = t('No orders', 'Keine Orders')
   const final = list(trades, amountOf) || none
   const idea = list(trades, (trade) => trade.delta)

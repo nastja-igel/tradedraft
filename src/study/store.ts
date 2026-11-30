@@ -29,8 +29,22 @@ function write(sessions: Session[]): boolean {
 
 /** Insert or replace one session by id, keeping the others. Returns false when storage is blocked. */
 export function saveSession(session: Session): boolean {
-  const all = loadSessions().filter((s) => s.id !== session.id)
-  return write([...all, session])
+  const stored = loadSessions()
+  // Notes belong to the dashboard: the participant tab's own copy never overwrites what the researcher wrote.
+  const notes = stored.find((s) => s.id === session.id)?.notes ?? session.notes
+  const all = stored.filter((s) => s.id !== session.id)
+  return write([...all, notes ? {...session, notes} : session])
+}
+
+/** Save one researcher note for the task at position n; an empty text removes it. */
+export function saveNote(id: string, n: number, text: string) {
+  const all = loadSessions()
+  const session = all.find((s) => s.id === id)
+  if (!session) return
+  const notes = {...session.notes}
+  if (text.trim()) notes[n] = text.trim()
+  else delete notes[n]
+  write([...all.filter((s) => s.id !== id), {...session, notes}])
 }
 
 export function deleteSession(id: string) {

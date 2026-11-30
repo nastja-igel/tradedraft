@@ -34,6 +34,10 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+label:has(> input.sr-only:focus-visible),
 summary:focus-visible {
   outline: 3px solid #6482f6;
   outline-offset: 2px;

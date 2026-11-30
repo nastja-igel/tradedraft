@@ -113,29 +113,39 @@ export function OwnSummary({own}: {own: OwnDecision}) {
   )
 }
 
-export function AuthorshipForm({onSubmit}: {onSubmit: (a: Authorship) => void}) {
+/* After a decision: "How much is this decision yours?" (always) and "What guided you?".
+   In the 12-task study the second question is optional, so it does not turn into tapping
+   through by task twelve; the ownership scale then comes first. */
+export function AuthorshipForm({onSubmit, guidesOptional = false, submitLabel}: {onSubmit: (a: Authorship) => void; guidesOptional?: boolean; submitLabel?: string}) {
   const [guides, setGuides] = useState<Guide[]>([])
   const [ownership, setOwnership] = useState(0)
   const toggle = (g: Guide) => setGuides((list) => (list.includes(g) ? list.filter((x) => x !== g) : [...list, g]))
+  const ready = ownership > 0 && (guidesOptional || guides.length > 0)
+  const guidesField = (
+    <fieldset>
+      <legend>
+        {t('What guided you? You can pick several', 'Woran hast du dich orientiert? Mehrfachauswahl möglich')}
+        {guidesOptional && <span className="optional">{t(' · optional', ' · optional')}</span>}
+      </legend>
+      <div className="chips">
+        {(Object.keys(guideLabels) as Guide[]).map((g) => (
+          <button type="button" key={g} aria-pressed={guides.includes(g)} onClick={() => toggle(g)}>
+            {guideLabels[g]}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
   return (
     <form
       className="card authorship"
       onSubmit={(e) => {
         e.preventDefault()
-        if (guides.length && ownership) onSubmit({guides, ownership, at: Date.now()})
+        if (ready) onSubmit({guides, ownership, at: Date.now()})
       }}
     >
-      <h2>{t('Two questions about your decision', 'Zwei Fragen zu deiner Entscheidung')}</h2>
-      <fieldset>
-        <legend>{t('What guided you? You can pick several', 'Woran hast du dich orientiert? Mehrfachauswahl möglich')}</legend>
-        <div className="chips">
-          {(Object.keys(guideLabels) as Guide[]).map((g) => (
-            <button type="button" key={g} aria-pressed={guides.includes(g)} onClick={() => toggle(g)}>
-              {guideLabels[g]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <h2>{guidesOptional ? t('About your decision', 'Zu deiner Entscheidung') : t('Two questions about your decision', 'Zwei Fragen zu deiner Entscheidung')}</h2>
+      {!guidesOptional && guidesField}
       <fieldset>
         <legend>{t('How much is this decision yours?', 'Wie sehr ist das deine Entscheidung?')}</legend>
         <div className="scale seven" role="radiogroup" aria-label={t('From 1, the AI’s decision, to 7, entirely mine', 'Von 1, Entscheidung der KI, bis 7, ganz meine')}>
@@ -150,8 +160,9 @@ export function AuthorshipForm({onSubmit}: {onSubmit: (a: Authorship) => void}) 
           <span>{ownershipEnds[1]}</span>
         </div>
       </fieldset>
-      <button type="submit" className="btn primary" disabled={!guides.length || !ownership}>
-        {t('Save answers', 'Antworten speichern')}
+      {guidesOptional && guidesField}
+      <button type="submit" className="btn primary" disabled={!ready}>
+        {submitLabel ?? t('Save answers', 'Antworten speichern')}
       </button>
     </form>
   )
@@ -258,7 +269,7 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
   )
 }
 
-/* Demo settings behind the "Demo" badge: lets a reader switch hint mode, entry and language. */
+/* Prototype settings behind the "Settings" button: lets a reader switch hint mode, entry and language. */
 export const entryLabels = {
   manual: t('Opens the portfolio on their own', 'Öffnet das Portfolio selbst'),
   notice: t('Comes from a notification', 'Kommt über eine Benachrichtigung'),
@@ -310,7 +321,7 @@ export function DemoSheet({close}: {close: () => void}) {
       <form className="sheet-body demo-sheet" onSubmit={apply}>
         <div className="grab" />
         <div className="sheet-head">
-          <h2 id="demo-title">{t('Demo settings', 'Demo-Einstellungen')}</h2>
+          <h2 id="demo-title">{t('Prototype settings', 'Einstellungen des Prototyps')}</h2>
           <button className="round" type="button" aria-label={t('Close', 'Schließen')} onClick={close}>
             ×
           </button>

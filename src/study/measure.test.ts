@@ -62,6 +62,7 @@ describe('outcomes', () => {
     const csv = trialsCsv([session([trial('t05', [{trade: 'atlas', action: 'accept', amount: 400}])])])
     const lines = csv.split('\n')
     expect(lines).toHaveLength(2)
+    expect(lines[0]).toContain('participant,condition,lang')
     expect(lines[1]).toContain('t05,ai-first,false,,accepted,10')
   })
 })

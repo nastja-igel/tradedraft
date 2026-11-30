@@ -1,0 +1,294 @@
+/* Start screen hero: copy on the left, a live fictional market on the right */
+.start {
+  position: relative;
+  width: min(1040px, calc(100vw - 32px));
+  min-width: 0;
+}
+/* The tape's long track must not widen the page: its own content does not count toward its size. */
+.tape {
+  contain: inline-size;
+}
+.start::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(119, 230, 189, 0.16), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(240, 195, 106, 0.08), transparent 40%),
+    linear-gradient(rgba(160, 190, 180, 0.05) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, rgba(160, 190, 180, 0.05) 1px, transparent 1px) 0 0 / 56px 100%;
+  mask-image: radial-gradient(ellipse at 60% 30%, #000 30%, transparent 80%);
+}
+.start-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 40px;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+.start-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: rise 0.7s ease-out both;
+}
+.start-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9debc8;
+  font-weight: 600;
+}
+.start-eyebrow i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #77e6bd;
+  box-shadow: 0 0 0 0 rgba(119, 230, 189, 0.6);
+  animation: ping 1.8s ease-out infinite;
+}
+.start-copy h1 {
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 1.02;
+}
+.start-copy h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #c3f9de, #77e6bd 55%, #f0c36a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.start-stats {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+.start-stats div {
+  display: grid;
+}
+.start-stats b {
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.start-stats span {
+  font-size: 13px;
+  color: #a8b4b5;
+}
+
+/* Market panel */
+.market {
+  position: relative;
+  border-radius: 24px;
+  padding: 18px 18px 14px;
+  background: linear-gradient(160deg, rgba(36, 48, 47, 0.92), rgba(18, 25, 25, 0.95));
+  border: 1px solid #2f3c3b;
+  box-shadow:
+    0 40px 90px -40px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(119, 230, 189, 0.05),
+    0 0 80px -30px rgba(119, 230, 189, 0.35);
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  animation: rise 0.8s 0.15s ease-out both;
+}
+.market-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.market-head div {
+  display: grid;
+}
+.market-head b {
+  font-size: 18px;
+}
+.market-head span {
+  font-size: 12.5px;
+  color: #a8b4b5;
+}
+.market-price {
+  text-align: right;
+}
+.market-price b {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.market-price .up,
+.tick .up {
+  color: #77e6bd;
+}
+.market-price .down,
+.tick .down {
+  color: #f08a7a;
+}
+.market-canvas {
+  display: block;
+  width: 100%;
+  height: 230px;
+}
+.market-foot {
+  display: grid;
+  grid-template-columns: repeat(3, auto) 1fr;
+  gap: 18px;
+  align-items: center;
+  border-top: 1px solid #2b3537;
+  padding-top: 12px;
+}
+.market-foot div {
+  display: grid;
+}
+.market-foot small {
+  font-size: 11.5px;
+  color: #a8b4b5;
+}
+.market-foot b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.market-chip {
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(134, 217, 173, 0.13);
+  color: #86d9ad;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.market-chip.near {
+  background: rgba(240, 195, 106, 0.16);
+  color: #f0c36a;
+  animation: glow 1.6s ease-in-out infinite;
+}
+
+/* Ticker tape, edge to edge */
+.tape {
+  overflow: hidden;
+  border-block: 1px solid #263133;
+  margin: 0 calc(50% - 50vw);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.tape-track {
+  display: flex;
+  width: max-content;
+  padding: 10px 0;
+  animation: tape 38s linear infinite;
+}
+.tape-track > span {
+  display: contents;
+}
+.tick {
+  padding: 0 22px;
+  font-size: 13px;
+  color: #c9d6d1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tick b {
+  color: #eef3f1;
+  margin-right: 4px;
+}
+.tick i {
+  font-style: normal;
+  margin-left: 4px;
+}
+
+/* Doors: rise in, lift and glow on hover */
+.door {
+  position: relative;
+  overflow: hidden;
+  animation: rise 0.7s ease-out both;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.door:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.door:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.door::after {
+  content: "\2192";
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  color: #9debc8;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.door:hover,
+.door:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px -24px rgba(119, 230, 189, 0.45);
+}
+.door:hover::after,
+.door:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes ping {
+  70% {
+    box-shadow: 0 0 0 9px rgba(119, 230, 189, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(119, 230, 189, 0);
+  }
+}
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 18px -2px rgba(240, 195, 106, 0.55);
+  }
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 860px) {
+  .start-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .market-canvas {
+    height: 190px;
+  }
+  .market-foot {
+    grid-template-columns: repeat(3, auto);
+  }
+  .market-chip {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-copy,
+  .market,
+  .door,
+  .tape-track,
+  .start-eyebrow i,
+  .market-chip.near {
+    animation: none;
+  }
+}

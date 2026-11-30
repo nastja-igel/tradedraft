@@ -2,7 +2,7 @@ import type {Lang} from '../../config/i18n'
 import type {HintMode} from '../../config/scenario'
 import type {Action} from '../draft'
 import type {Guide} from '../research-data'
-import type {Step} from './assign'
+import type {Condition, Step} from './assign'
 import {type FlawType, taskById} from './tasks'
 
 /* Study records and the measures computed from them. Pure functions, unit-tested. */
@@ -30,6 +30,8 @@ export type Trial = {
 export type Session = {
   id: string
   participant: string
+  /** Chosen by the researcher; sessions saved before conditions existed count as 'balanced'. */
+  condition?: Condition
   lang: Lang
   p: number
   started: number
@@ -37,6 +39,8 @@ export type Session = {
   status: 'running' | 'finished'
   sequence: Step[]
   trials: Trial[]
+  /** Researcher notes per task position, written on the dashboard while observing. */
+  notes?: Record<number, string>
 }
 
 export type Outcome = 'caught' | 'missed' | 'accepted' | 'declined'
@@ -129,6 +133,7 @@ export function summarize(sessions: Session[]) {
 export function trialsCsv(sessions: Session[]): string {
   const head = [
     'participant',
+    'condition',
     'lang',
     'session_status',
     'position',
@@ -144,7 +149,8 @@ export function trialsCsv(sessions: Session[]): string {
     'layers_opened',
     'ownership',
     'guides',
-    'decisions'
+    'decisions',
+    'note'
   ]
   const esc = (v: unknown) => {
     const s = v === null || v === undefined ? '' : String(v)
@@ -153,6 +159,7 @@ export function trialsCsv(sessions: Session[]): string {
   const rows = sessions.flatMap((s) =>
     s.trials.map((trial) => [
       s.participant,
+      s.condition ?? 'balanced',
       s.lang,
       s.status,
       trial.n,
@@ -168,7 +175,8 @@ export function trialsCsv(sessions: Session[]): string {
       trial.layers,
       trial.ownership,
       trial.guides.join('+'),
-      trial.decisions.map((d) => d.trade + ':' + d.action + ':' + d.amount).join(' ')
+      trial.decisions.map((d) => d.trade + ':' + d.action + ':' + d.amount).join(' '),
+      s.notes?.[trial.n] ?? ''
     ])
   )
   return [head, ...rows].map((row) => row.map(esc).join(',')).join('\n')

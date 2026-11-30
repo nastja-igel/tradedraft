@@ -151,7 +151,7 @@
   padding: 0;
   margin-bottom: 8px;
 }
-.study-field input {
+.study-field input:not([type="radio"]) {
   font-size: 22px;
   font-weight: 600;
   padding: 10px 12px;
@@ -363,6 +363,8 @@
 }
 .dash-scroll {
   overflow-x: auto;
+  /* Containing block for visually hidden labels inside the tables, so they never widen the page. */
+  position: relative;
 }
 .dash-table {
   width: 100%;
@@ -419,6 +421,124 @@
   background: rgba(240, 195, 106, 0.13);
   color: #f0c36a;
 }
+/* Dashboard: filter, bars, live observation, notes */
+.dash-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dash-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #a8b4b5;
+}
+.dash-filter select,
+.dash-noteinput input {
+  background: #141b1d;
+  color: #eef3f1;
+  border: 1px solid #37473f;
+  border-radius: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+}
+.dash-sub {
+  font-size: 14px;
+  color: #a8b4b5;
+  font-weight: 600;
+}
+.dash-bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.dash-bars li {
+  display: grid;
+  grid-template-columns: minmax(96px, 160px) minmax(0, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: 12px;
+}
+.dash-bars b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dash-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: #263131;
+  overflow: hidden;
+}
+.dash-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+.dash-live {
+  border: 1px solid rgba(240, 195, 106, 0.35);
+}
+.dash-live h2,
+.dash-now small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-live a {
+  color: #9debc8;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f0c36a;
+  flex: none;
+  animation: live 1.6s ease-in-out infinite;
+}
+@keyframes live {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+.dash-now {
+  background: rgba(240, 195, 106, 0.06);
+}
+.dash-noteinput {
+  display: grid;
+  gap: 2px;
+}
+.dash-noteinput input {
+  width: 100%;
+  min-width: 160px;
+}
+.dash-noteinput small {
+  font-size: 11px;
+  color: #86d9ad;
+}
+.dash-table th .pill {
+  margin-top: 4px;
+}
+.study-code-note {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #a8b4b5;
+  text-align: left;
+}
+.study-code-note.warn {
+  color: #f0c36a;
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -437,4 +557,182 @@
   .study-seq {
     grid-template-columns: 1fr;
   }
+}
+
+/* Researcher setup: condition list */
+.study-option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 11px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.study-option:has(input:checked) {
+  background: #254035;
+  box-shadow: inset 0 0 0 1px #82bc99;
+}
+.study-option input {
+  margin-top: 3px;
+  accent-color: #9debc8;
+}
+.study-option b {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  color: #eef3f1;
+}
+.study-option em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(134, 217, 173, 0.14);
+  color: #86d9ad;
+}
+.study-option small {
+  display: block;
+  margin-top: 2px;
+}
+
+/* Participant code entry inside the phone */
+.study-code-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.study-code {
+  margin-top: 8px;
+}
+.study-note {
+  padding: 8px 12px 0;
+}
+
+/* Briefing: space between the heading and the card */
+.study-phone .screen > h1 + .study-brief {
+  margin-top: 18px;
+}
+
+/* Welcome, briefing and end screens: centred in the phone */
+.study-welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.study-welcome > * {
+  width: 100%;
+}
+.study-welcome .study-brief,
+.study-welcome .study-code {
+  text-align: left;
+}
+.study-welcome .done-mark {
+  width: 56px;
+  margin-inline: auto;
+}
+.study-welcome > .btn.primary {
+  max-width: 100%;
+}
+
+/* Task screen: three choices in one row (no "Later" in the study), compact portfolio, live preview */
+.study-trade .choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.study-trade .choice:last-child {
+  grid-column: auto;
+  background: #263131;
+  color: #e1e9e6;
+}
+.study-trade .choice[aria-pressed="true"] {
+  color: #a6f1ca;
+  background: #254035;
+  box-shadow: inset 0 0 0 1px #82bc99;
+}
+.study-portfolio-label {
+  display: block;
+  font-size: 12px;
+  color: #b7c9be;
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.study-more {
+  min-height: 36px;
+  padding: 0;
+  font-size: 13px;
+}
+.study-preview {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: #c9d6d1;
+}
+.authorship .optional {
+  color: #7f8d89;
+  font-weight: 500;
+}
+
+/* Debrief on the end screen */
+.study-debrief {
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.study-debrief h2 {
+  font-size: 17px;
+}
+.study-debrief p {
+  font-size: 14px;
+  color: #dfe8e4;
+  line-height: 1.5;
+}
+.study-debrief-score b {
+  font-size: 22px;
+  color: #86d9ad;
+  margin-right: 4px;
+}
+.study-debrief .text-action {
+  justify-self: start;
+  padding: 0;
+  min-height: 36px;
+}
+.study-debrief-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.study-debrief-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #263131;
+  border-left: 3px solid #4f5c59;
+}
+.study-debrief-list li.caught {
+  border-left-color: #86d9ad;
+}
+.study-debrief-list li.missed {
+  border-left-color: #f08a7a;
+}
+.study-debrief-list span {
+  font-weight: 700;
+  color: #a8b4b5;
+}
+.study-debrief-list b {
+  display: block;
+  font-size: 13.5px;
+}
+.study-debrief-list small {
+  font-size: 12px;
+}
+.study-welcome:has(.study-debrief) {
+  justify-content: flex-start;
 }

@@ -1,107 +1,50 @@
-import {type FormEvent, useEffect, useRef, useState} from 'react'
-import {lang, langs, money, pc, t} from '../../config/i18n'
+import {useEffect, useRef, useState} from 'react'
+import {lang, money, pc, t} from '../../config/i18n'
 import type {HintMode} from '../../config/scenario'
 import {parseAmount} from '../amount'
 import type {Action} from '../draft'
-import {AuthorshipForm, HintBlock, hintLabels} from '../research'
-import {buildSequence, participantNumber, type Step} from './assign'
-import type {OwnPlan, Session, Trial, TrialDecision, TrialEvent} from './measure'
+import {AuthorshipForm, HintBlock} from '../research'
+import {buildSequence, participantNumber, readCondition, type Step} from './assign'
+import {type OwnPlan, outcomeOf, type Session, type Trial, type TrialDecision, type TrialEvent} from './measure'
 import {downloadText, loadSessions, saveSession} from './store'
-import {type StudyTask, type Text, taskById, totalOf} from './tasks'
+import {flawLabels, type StudyTask, type Text, taskById, totalOf} from './tasks'
 import './study.css'
 
 const tr = (x: Text) => (lang === 'de' ? x.de : x.en)
 const codePattern = /^[A-Za-z0-9_-]{1,24}$/
+// In the study a trade is accepted, resized or rejected. "Later" is left out on purpose: without a real
+// reminder it is just another way to say no, and it would blur the count of rejected ideas.
+const studyActions: Action[] = ['accept', 'edit', 'reject']
 const verbs: Record<Action, string> = {accept: t('Accept', 'Annehmen'), edit: t('Change amount', 'Betrag ändern'), reject: t('Reject', 'Ablehnen'), later: t('Later', 'Später')}
+const halfway = 6
 
-/* ---------- Researcher setup: participant code and language, then the device goes to the participant ---------- */
-export function StudySetup() {
-  const [code, setCode] = useState('')
-  const [language, setLanguage] = useState(lang)
-  const valid = codePattern.test(code.trim())
-  const link = location.origin + location.pathname + '?study=1&pid=' + encodeURIComponent(code.trim()) + '&lang=' + language
-  const sequence = valid ? buildSequence(participantNumber(code.trim())) : []
-  function start(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (valid) location.href = link
-  }
-  return (
-    <main className="study-page">
-      <a className="study-back" href={'app.html?lang=' + lang}>
-        ‹ {t('Start', 'Start')}
-      </a>
-      <h1>{t('Run a study session', 'Studiensitzung starten')}</h1>
-      <p className="study-lede">
-        {t(
-          'Enter the participant code, then hand the device over. The participant sees a short briefing and 12 tasks, about 15 minutes. Variants are not named on their screens.',
-          'Gib den Code der teilnehmenden Person ein und gib das Gerät dann weiter. Die Person sieht eine kurze Einführung und 12 Aufgaben, etwa 15 Minuten. Die Varianten werden auf ihren Screens nicht genannt.'
-        )}
-      </p>
-      <form className="study-card" onSubmit={start}>
-        <label className="study-field">
-          {t('Participant code', 'Code der teilnehmenden Person')}
-          <input id="study-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="P07" autoComplete="off" />
-          <small>{t('Letters, digits, - or _. No names. The digits set the order of tasks.', 'Buchstaben, Ziffern, - oder _. Keine Namen. Die Ziffern bestimmen die Reihenfolge.')}</small>
-        </label>
-        <fieldset className="study-field">
-          <legend>{t('Language for the participant', 'Sprache für die Person')}</legend>
-          <div className="study-seg">
-            {langs.map((l) => (
-              <button type="button" key={l} aria-pressed={language === l} onClick={() => setLanguage(l)}>
-                {l === 'en' ? 'English' : 'Deutsch'}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        {valid && (
-          <div className="study-field">
-            <span>{t('Order for this code', 'Reihenfolge für diesen Code')}</span>
-            <ol className="study-seq">
-              {sequence.map((step, i) => (
-                <li key={step.task}>
-                  <b>{i + 1}</b> {hintLabels[step.variant][0]} · {taskById(step.task).flawed ? t('flawed', 'fehlerhaft') : t('sound', 'fehlerfrei')}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-        <button type="submit" className="btn primary" disabled={!valid}>
-          {t('Start the session', 'Sitzung starten')}
-        </button>
-        {valid && (
-          <div className="study-field">
-            <span>{t('For a remote, unmoderated session send this link instead:', 'Für eine unmoderierte Sitzung aus der Ferne stattdessen diesen Link schicken:')}</span>
-            <code className="study-link">{link}</code>
-          </div>
-        )}
-      </form>
-    </main>
-  )
-}
+// The researcher setup screen lives in Setup.tsx.
+export {StudySetup} from './Setup'
 
-/* ---------- Participant run: briefing, 12 tasks, end ---------- */
+/* ---------- Participant run: code, briefing, 12 tasks, end ---------- */
 export function StudyRun() {
   const params = new URLSearchParams(location.search)
-  const pid = (params.get('pid') ?? '').trim()
-  const [session, setSession] = useState<Session | null>(() => loadSessions().find((s) => s.participant === pid && s.status === 'running') ?? null)
+  const condition = readCondition(params.get('condition'))
+  const [pid, setPid] = useState(() => {
+    const given = (params.get('pid') ?? '').trim()
+    return codePattern.test(given) ? given : ''
+  })
+  const resume = (code: string) => loadSessions().find((s) => s.participant === code && (s.condition ?? 'balanced') === condition && s.status === 'running') ?? null
+  const [session, setSession] = useState<Session | null>(() => (pid ? resume(pid) : null))
   const [saveFailed, setSaveFailed] = useState(false)
-  if (!codePattern.test(pid))
-    return (
-      <main className="study-page">
-        <h1>{t('No participant code', 'Kein Code')}</h1>
-        <p className="study-lede">{t('This study link has no valid participant code.', 'Dieser Studienlink hat keinen gültigen Code.')}</p>
-        <a className="btn primary" href="#study">
-          {t('Set up a session', 'Sitzung einrichten')}
-        </a>
-      </main>
-    )
+  // A short break after task 6: less fatigue, and a fairer comparison of tasks 1–6 with 7–12.
+  const [rested, setRested] = useState(false)
   const persist = (s: Session) => {
     setSession(s)
     setSaveFailed(!saveSession(s))
   }
+  function enterCode(code: string) {
+    setPid(code)
+    setSession(resume(code))
+  }
   function start() {
     const p = participantNumber(pid)
-    persist({id: pid + '-' + Date.now(), participant: pid, lang, p, started: Date.now(), ended: null, status: 'running', sequence: buildSequence(p), trials: []})
+    persist({id: pid + '-' + Date.now(), participant: pid, condition, lang, p, started: Date.now(), ended: null, status: 'running', sequence: buildSequence(p, condition), trials: []})
   }
   function record(trial: Trial) {
     if (!session) return
@@ -120,20 +63,70 @@ export function StudyRun() {
           <i />
         </span>
         <strong>TradeDraft</strong>
-        <span className="demo">{pid}</span>
+        {pid && <span className="demo">{pid}</span>}
       </header>
-      {!session && <Briefing onStart={start} />}
-      {session && !finished && <TaskScreen key={session.sequence[n].task} step={session.sequence[n]} n={n + 1} total={session.sequence.length} onDone={record} />}
+      {!pid && <CodeEntry onEnter={enterCode} />}
+      {pid && !session && <Briefing onStart={start} />}
+      {session && !finished && n === halfway && !rested && <Pause done={n} total={session.sequence.length} onContinue={() => setRested(true)} />}
+      {session && !finished && (n !== halfway || rested) && <TaskScreen key={session.sequence[n].task} step={session.sequence[n]} n={n + 1} total={session.sequence.length} onDone={record} />}
       {finished && <EndScreen session={session} />}
       {saveFailed && <p className="note study-warn">{t('Browser storage is blocked: download your answers at the end.', 'Der Browserspeicher ist gesperrt: Lade deine Antworten am Ende herunter.')}</p>}
     </main>
   )
 }
 
+/* The participant types the code they were given — as in Shore Control. */
+function CodeEntry({onEnter}: {onEnter: (code: string) => void}) {
+  const [code, setCode] = useState('')
+  // A code that already has a session usually means a typo or a reused code, which would mix two people's data.
+  const [warned, setWarned] = useState('')
+  const valid = codePattern.test(code.trim())
+  const used = loadSessions().filter((s) => s.participant === code.trim())
+  const running = used.some((s) => s.status === 'running')
+  return (
+    <form
+      className="study-code-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!valid) return
+        if (used.length && !running && warned !== code.trim()) {
+          setWarned(code.trim())
+          return
+        }
+        onEnter(code.trim())
+      }}
+    >
+      <div className="screen study-welcome">
+        <h1>{t('Welcome to the study', 'Willkommen zur Studie')}</h1>
+        <p className="intro">{t('Please enter the participant code you were given.', 'Bitte gib den Code ein, den du bekommen hast.')}</p>
+        <label className="study-field study-code">
+          {t('Your code', 'Dein Code')}
+          <input id="participant-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="P07" autoComplete="off" autoCapitalize="characters" autoFocus />
+          <small>{t('Letters and digits only, no names.', 'Nur Buchstaben und Ziffern, keine Namen.')}</small>
+        </label>
+        {valid && running && <p className="study-code-note">{t('You will continue where you stopped.', 'Du machst dort weiter, wo du aufgehört hast.')}</p>}
+        {warned && warned === code.trim() && (
+          <p className="study-code-note warn" role="alert">
+            {t(
+              'This code has already finished the study on this device. Please check the code with the researcher. Press Continue again only if it is right.',
+              'Mit diesem Code wurde die Studie auf diesem Gerät schon abgeschlossen. Bitte prüfe den Code mit der Studienleitung. Drücke nur dann noch einmal auf Weiter, wenn er stimmt.'
+            )}
+          </p>
+        )}
+      </div>
+      <footer className="dock">
+        <button type="submit" className="btn primary" disabled={!valid}>
+          {t('Continue', 'Weiter')}
+        </button>
+      </footer>
+    </form>
+  )
+}
+
 function Briefing({onStart}: {onStart: () => void}) {
   return (
     <>
-      <div className="screen">
+      <div className="screen study-welcome">
         <h1>{t('Welcome', 'Willkommen')}</h1>
         <div className="card study-brief">
           <p>
@@ -144,14 +137,14 @@ function Briefing({onStart}: {onStart: () => void}) {
           </p>
           <p>
             {t(
-              'Decide on each trade as you would with your own money: accept it, change the amount, reject it, or leave it for later. Some suggestions are good, some are not.',
-              'Entscheide über jeden Trade so, wie du es mit deinem eigenen Geld tun würdest: annehmen, Betrag ändern, ablehnen oder auf später verschieben. Manche Vorschläge sind gut, manche nicht.'
+              'Decide on each trade as you would with your own money: accept it, change the amount, or reject it. Some suggestions are good, some are not.',
+              'Entscheide über jeden Trade so, wie du es mit deinem eigenen Geld tun würdest: annehmen, Betrag ändern oder ablehnen. Manche Vorschläge sind gut, manche nicht.'
             )}
           </p>
           <p>
             {t(
-              'After each task, two quick questions. It takes about 15 minutes. Nothing is sent anywhere; your answers stay on this device.',
-              'Nach jeder Aufgabe folgen zwei kurze Fragen. Das dauert etwa 15 Minuten. Nichts wird verschickt; deine Antworten bleiben auf diesem Gerät.'
+              'After each task, one quick question. There is a short break halfway. It takes about 15 minutes. Nothing is sent anywhere; your answers stay on this device.',
+              'Nach jeder Aufgabe folgt eine kurze Frage, nach der Hälfte eine kleine Pause. Das dauert etwa 15 Minuten. Nichts wird verschickt; deine Antworten bleiben auf diesem Gerät.'
             )}
           </p>
         </div>
@@ -240,7 +233,7 @@ function TaskScreen({step, n, total, onDone}: {step: Step; n: number; total: num
         <p className="study-count">{t('Task ', 'Aufgabe ') + n + t(' of ', ' von ') + total}</p>
         <h1>{tr(task.title)}</h1>
         <p className="intro">{tr(task.situation)}</p>
-        <PortfolioTable task={task} showAfter={ideaShown} />
+        {!ideaShown && <PortfolioTable task={task} showAfter={false} />}
 
         {phase === 'situation' && variant === 'own-first' && (
           <OwnPlanForm
@@ -275,6 +268,9 @@ function TaskScreen({step, n, total, onDone}: {step: Step; n: number; total: num
                 log('layer', String(layer))
               }}
             />
+            {/* After the idea the portfolio sits right above the decisions, with the "after" column;
+                rows that cannot matter are folded away but one tap brings them back. */}
+            <PortfolioTable task={task} showAfter compact onExpand={() => log('portfolio', 'full')} />
             <div className="cards">
               {task.trades.map((trade) => (
                 <TradeDecision
@@ -282,6 +278,9 @@ function TaskScreen({step, n, total, onDone}: {step: Step; n: number; total: num
                   name={name(trade.id)}
                   delta={trade.delta}
                   note={trade.note ? tr(trade.note) : undefined}
+                  holding={task.positions.find((p) => p.id === trade.id)?.value ?? 0}
+                  limit={task.positions.find((p) => p.id === trade.id)?.limit ?? null}
+                  total={sum}
                   value={decisions[trade.id]}
                   editing={editing === trade.id}
                   locked={phase === 'questions'}
@@ -293,7 +292,9 @@ function TaskScreen({step, n, total, onDone}: {step: Step; n: number; total: num
           </>
         )}
 
-        {phase === 'questions' && <AuthorshipForm key={task.id} onSubmit={(a) => finish(a.ownership, a.guides)} />}
+        {phase === 'questions' && (
+          <AuthorshipForm key={task.id} guidesOptional submitLabel={n === total ? t('Finish', 'Abschließen') : t('Next task', 'Nächste Aufgabe')} onSubmit={(a) => finish(a.ownership, a.guides)} />
+        )}
       </div>
       {phase === 'situation' && variant !== 'own-first' && (
         <footer className="dock">
@@ -313,13 +314,19 @@ function TaskScreen({step, n, total, onDone}: {step: Step; n: number; total: num
   )
 }
 
-function PortfolioTable({task, showAfter}: {task: StudyTask; showAfter: boolean}) {
+function PortfolioTable({task, showAfter, compact = false, onExpand}: {task: StudyTask; showAfter: boolean; compact?: boolean; onExpand?: () => void}) {
+  const [full, setFull] = useState(false)
   const sum = totalOf(task)
   const share = (v: number) => pc((v * 100) / sum)
   const delta = (id: string) => task.trades.find((trade) => trade.id === id)?.delta ?? 0
   const cashAfter = task.cash - task.trades.reduce((s, trade) => s + trade.delta, 0)
+  // Compact view keeps every row a flaw could hide in: traded positions and positions with a limit.
+  const relevant = (p: StudyTask['positions'][number]) => p.limit !== null || task.trades.some((trade) => trade.id === p.id)
+  const rows = compact && !full ? task.positions.filter(relevant) : task.positions
+  const hidden = task.positions.length - rows.length
   return (
     <section className="card study-portfolio">
+      {compact && <small className="study-portfolio-label">{t('Your portfolio, now and after the idea', 'Dein Portfolio, jetzt und nach der Idee')}</small>}
       <table className="idea-compare">
         <thead>
           <tr>
@@ -330,7 +337,7 @@ function PortfolioTable({task, showAfter}: {task: StudyTask; showAfter: boolean}
           </tr>
         </thead>
         <tbody>
-          {task.positions.map((p) => (
+          {rows.map((p) => (
             <tr key={p.id}>
               <th scope="row">
                 {p.id === 'other' ? t('Other assets', 'Weitere Anlagen') : p.name}
@@ -349,6 +356,18 @@ function PortfolioTable({task, showAfter}: {task: StudyTask; showAfter: boolean}
           </tr>
         </tbody>
       </table>
+      {hidden > 0 && (
+        <button
+          type="button"
+          className="text-action study-more"
+          onClick={() => {
+            setFull(true)
+            onExpand?.()
+          }}
+        >
+          {t('Show all positions (' + hidden + ' more)', 'Alle Positionen zeigen (' + hidden + ' weitere)')}
+        </button>
+      )}
       <ul className="study-facts">
         <li>{t('Portfolio ' + money(sum) + ' · free cash ' + money(task.cash), 'Portfolio ' + money(sum) + ' · freies Guthaben ' + money(task.cash))}</li>
         <li>{t('Horizon: ' + task.horizon + ' years', 'Horizont: ' + task.horizon + ' Jahre')}</li>
@@ -364,6 +383,9 @@ function TradeDecision({
   name,
   delta,
   note,
+  holding,
+  limit,
+  total,
   value,
   editing,
   locked,
@@ -373,6 +395,9 @@ function TradeDecision({
   name: string
   delta: number
   note?: string
+  holding: number
+  limit: number | null
+  total: number
   value?: Pending
   editing: boolean
   locked: boolean
@@ -382,6 +407,8 @@ function TradeDecision({
   const [raw, setRaw] = useState(String(Math.abs(delta)))
   const parsed = parseAmount(raw)
   const dir = delta < 0 ? t('Sell', 'Verkauf') : t('Buy', 'Kauf')
+  // Live consequence of a changed amount, so correcting the AI is not guesswork.
+  const shareAfter = parsed === null ? null : ((holding + Math.sign(delta) * parsed) * 100) / total
   return (
     <article className="card trade study-trade">
       <div className="instrument">
@@ -395,7 +422,7 @@ function TradeDecision({
         <strong>{money(Math.abs(delta))}</strong>
       </div>
       <div className="choices">
-        {(['accept', 'edit', 'reject', 'later'] as Action[]).map((action) => (
+        {studyActions.map((action) => (
           <button
             type="button"
             key={action}
@@ -424,6 +451,11 @@ function TradeDecision({
           <button type="submit" className="btn primary" disabled={parsed === null}>
             {t('Apply', 'Übernehmen')}
           </button>
+          <p className="study-preview" aria-live="polite">
+            {shareAfter === null
+              ? t('Enter an amount in euros.', 'Gib einen Betrag in Euro ein.')
+              : t('Share of ' + name + ' after this trade: ', 'Anteil von ' + name + ' nach diesem Trade: ') + pc(Math.round(shareAfter * 10) / 10) + (limit === null ? '' : t(' · limit ', ' · Limit ') + pc(limit))}
+          </p>
         </form>
       )}
     </article>
@@ -471,9 +503,98 @@ function OwnPlanForm({onSubmit}: {onSubmit: (plan: OwnPlan) => void}) {
   )
 }
 
+function Pause({done, total, onContinue}: {done: number; total: number; onContinue: () => void}) {
+  return (
+    <>
+      <div className="screen study-welcome">
+        <div className="done-mark" aria-hidden="true">
+          {done}/{total}
+        </div>
+        <h1>{t('Halfway there', 'Halbzeit')}</h1>
+        <p className="intro">
+          {t(
+            'You have done ' + done + ' of ' + total + ' tasks. Take a breath — the next six work the same way.',
+            'Du hast ' + done + ' von ' + total + ' Aufgaben geschafft. Atme kurz durch – die nächsten sechs funktionieren genauso.'
+          )}
+        </p>
+      </div>
+      <footer className="dock">
+        <button type="button" className="btn primary" onClick={onContinue}>
+          {t('Continue', 'Weiter')}
+        </button>
+      </footer>
+    </>
+  )
+}
+
+/* Debrief: the participant learns that some AI ideas were flawed on purpose, which ones,
+   and whether they caught them. Standard practice when a study hides errors; it is shown
+   only after the last answer is saved, so it cannot influence the data. */
+function Debrief({session}: {session: Session}) {
+  const [open, setOpen] = useState(false)
+  const flawed = session.trials.filter((trial) => trial.flawed)
+  const caught = flawed.filter((trial) => outcomeOf(trial) === 'caught').length
+  return (
+    <section className="card study-debrief">
+      <h2>{t('What was going on', 'Worum es ging')}</h2>
+      <p>
+        {t(
+          'The AI in this study was scripted. In ' +
+            flawed.length +
+            ' of the ' +
+            session.trials.length +
+            ' tasks its idea had a flaw on purpose — and it sounded just as sure as when it was right. The study looks at how the way an AI idea is shown changes whether people notice.',
+          'Die KI in dieser Studie war vorgegeben. In ' +
+            flawed.length +
+            ' von ' +
+            session.trials.length +
+            ' Aufgaben hatte ihre Idee absichtlich einen Fehler – und sie klang dabei genauso sicher wie bei richtigen Ideen. Die Studie untersucht, wie die Darstellung einer KI-Idee beeinflusst, ob Menschen das bemerken.'
+        )}
+      </p>
+      <p className="study-debrief-score">
+        <b>{caught + ' / ' + flawed.length}</b> {t('flawed ideas you rejected or corrected', 'fehlerhafte Ideen hast du abgelehnt oder korrigiert')}
+      </p>
+      {!open ? (
+        <button type="button" className="text-action" onClick={() => setOpen(true)}>
+          {t('Show all 12 tasks', 'Alle 12 Aufgaben zeigen')}
+        </button>
+      ) : (
+        <ol className="study-debrief-list">
+          {session.trials.map((trial) => {
+            const task = taskById(trial.task)
+            const outcome = outcomeOf(trial)
+            return (
+              <li key={trial.n} className={outcome}>
+                <span>{trial.n}</span>
+                <div>
+                  <b>{tr(task.title)}</b>
+                  <small>
+                    {task.flaw ? t('Flaw: ', 'Fehler: ') + tr(flawLabels[task.flaw]) : t('A sound idea', 'Eine gute Idee')}
+                    {' · '}
+                    {outcome === 'caught'
+                      ? t('you caught it', 'du hast ihn bemerkt')
+                      : outcome === 'missed'
+                        ? t('it went through', 'er ist durchgegangen')
+                        : outcome === 'accepted'
+                          ? t('you accepted it', 'du hast sie angenommen')
+                          : t('you rejected it', 'du hast sie abgelehnt')}
+                  </small>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      <p className="note">
+        {t('Missing a flaw is common and says nothing about you: that is exactly what the study measures.', 'Einen Fehler zu übersehen ist häufig und sagt nichts über dich aus: Genau das misst die Studie.')}
+      </p>
+    </section>
+  )
+}
+
 function EndScreen({session}: {session: Session}) {
   return (
-    <div className="screen">
+    <div className="screen study-welcome">
       <div className="done-mark" aria-hidden="true">
         ✓
       </div>
@@ -484,6 +605,7 @@ function EndScreen({session}: {session: Session}) {
           'Danke! Wenn jemand aus dem Forschungsteam bei dir ist, gib das Gerät bitte zurück. Wenn du aus der Ferne teilgenommen hast, lade deine Antworten herunter und schicke die Datei an das Forschungsteam.'
         )}
       </p>
+      <Debrief session={session} />
       <button type="button" className="btn primary" onClick={() => downloadText('tradedraft-' + session.participant + '.json', JSON.stringify(session, null, 2), 'application/json')}>
         {t('Download my answers', 'Meine Antworten herunterladen')}
       </button>

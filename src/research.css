@@ -347,3 +347,8 @@ button.demo {
 .export-link {
   justify-self: start;
 }
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

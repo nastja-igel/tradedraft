@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {buildSequence, participantNumber, rotatedVariants} from './assign'
+import {buildSequence, participantNumber, readCondition, rotatedVariants} from './assign'
 import {taskById, tasks, totalOf} from './tasks'
 
 describe('tasks', () => {
@@ -55,6 +55,18 @@ describe('buildSequence', () => {
   it('rotates which task pair meets which variant', () => {
     const pairsForBase = new Set([0, 1, 2, 3, 4, 5].map((p) => taskById(buildSequence(p).find((s) => s.variant === 'ai-first')!.task).pair))
     expect(pairsForBase.size).toBeGreaterThan(1)
+  })
+})
+
+describe('single-variant condition', () => {
+  it('keeps the task order and shows every task in the chosen variant', () => {
+    const one = buildSequence(4, 'percent')
+    expect(one.every((s) => s.variant === 'percent')).toBe(true)
+    expect(one.map((s) => s.task)).toEqual(buildSequence(4).map((s) => s.task))
+  })
+  it('reads unknown conditions as balanced', () => {
+    expect(readCondition('nonsense')).toBe('balanced')
+    expect(readCondition('own-first')).toBe('own-first')
   })
 })
 

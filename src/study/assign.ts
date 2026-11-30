@@ -21,7 +21,19 @@ export function participantNumber(code: string): number {
   return h
 }
 
-export function buildSequence(p: number): Step[] {
+/** Study condition chosen by the researcher: all six variants in a balanced order, or one variant for all 12 tasks. */
+export type Condition = 'balanced' | HintMode
+export const conditions: readonly Condition[] = ['balanced', 'ai-first', 'words', 'percent', 'frequency', 'layered', 'own-first']
+export const readCondition = (v: string | null | undefined): Condition => ((conditions as readonly string[]).includes(v ?? '') ? (v as Condition) : 'balanced')
+
+/** Sequence for a participant. A single-variant condition keeps the same task order (rotated by the
+    participant number, no pair twice in a row) and shows every task in that one variant. */
+export function buildSequence(p: number, condition: Condition = 'balanced'): Step[] {
+  const balanced = balancedSequence(p)
+  return condition === 'balanced' ? balanced : balanced.map((step) => ({...step, variant: condition}))
+}
+
+function balancedSequence(p: number): Step[] {
   const n = Math.abs(Math.trunc(p))
   const order: HintMode[] = [...rotatedVariants.map((_, i) => rotatedVariants[(i + n) % rotatedVariants.length]), 'own-first']
   const steps: Step[] = []

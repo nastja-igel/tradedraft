@@ -112,6 +112,22 @@
       <div><small data-i18n="d.r.k">Rotation</small><b data-i18n="d.r.b">Tasks rotate across variants</b><p data-i18n="d.r.p">Which tasks a variant gets rotates with the participant number, so a hard task is not tied to one variant. A variant’s sound and flawed task come from different pairs, so nobody sees the same situation twice in a row and spots the flaw by contrast.</p></div>
       <div><small data-i18n="d.t.k">Trade-off</small><b data-i18n="d.t.b">Half of the tasks are flawed</b><p data-i18n="d.t.p">That is more than in real use. It makes the variants comparable but may make everyone more careful; the unmoderated round will check this with fewer flawed tasks.</p></div>
     </div>
+    <div class="why-within">
+      <div>
+        <h3 data-i18n="w.h">Why every participant sees all six</h3>
+        <p data-i18n="w.p1">Giving each person a single variant would avoid any carry-over between variants. But with six variants and 8–12 moderated participants, each variant would get only one or two people: too few to compare anything, only impressions. For a comparison to mean something, each variant needs at least 10–15 people, that is 60–90 participants. That is realistic only in the unmoderated round.</p>
+        <p data-i18n="w.p2">When everyone sees all six, the comparison happens within each person, so 8–12 participants already give a meaningful picture.</p>
+      </div>
+      <div>
+        <h3 data-i18n="w.h2">When one variant per participant is better</h3>
+        <ul>
+          <li data-i18n="w.l1">In the unmoderated round with 40–60 people, if there are enough participants.</li>
+          <li data-i18n="w.l2">For decide-first: the habit of thinking first is ruled out most safely when this variant runs as a separate group.</li>
+          <li data-i18n="w.l3">In the pilot and in demos, when one variant needs to be shown on its own from start to finish.</li>
+        </ul>
+        <p data-i18n="w.p3">The study prototype supports both, as in Shore Control: before handing the device over, the researcher picks “all six variants, balanced” or a single variant; the participant then enters their own code. The dashboard shows the condition of every session.</p>
+      </div>
+    </div>
   </section>
 
   <!-- 4. Procedure -->
@@ -126,6 +142,22 @@
       <article><h3 data-i18n="p.3h">Unmoderated · 40–60 people</h3><p data-i18n="p.3p">A link with a participant code. People do the 12 tasks on their own phone and send back the session file, which is imported into the dashboard. Enough decisions to compare the variants.</p></article>
     </div>
     <p class="method-note" data-i18n="p.who">Participants: people who invest their own money in stocks or ETFs at least occasionally. No professional traders.</p>
+    <div class="block-head narrow session-design">
+      <h3 data-i18n="u.h">How the session screens serve the method</h3>
+      <p data-i18n="u.p">The study mode is a separate flow from free exploration. Each screen decision below protects the data, the participant, or both.</p>
+    </div>
+    <ul class="criteria">
+      <li><b data-i18n="u.1b">The researcher sets the condition, the participant types the code</b><span data-i18n="u.1s">As in Shore Control: the device is handed over ready, and the participant never sees which variant is being tested. A code that already finished a session asks to be checked before a second session starts, so two people’s data never mix under one code.</span></li>
+      <li><b data-i18n="u.2b">No “Remind me later” in the study</b><span data-i18n="u.2s">Without a real reminder it is just another way to say no and would blur the count of rejected ideas. Free exploration keeps it, because there it is a real product option.</span></li>
+      <li><b data-i18n="u.3b">A compact portfolio next to the decision</b><span data-i18n="u.3s">Right above the trades it shows only the positions with a limit and those being traded, the rows a flaw can hide in. The full list is one tap away, and opening it is logged as checking.</span></li>
+      <li><b data-i18n="u.4b">A live share preview when the amount is changed</b><span data-i18n="u.4s">While a new amount is typed, one line updates: “Share of Atlas after this trade: 19.5% · limit 20%”. It is the same in every variant, so the study compares how the AI idea is presented, not how well people do mental arithmetic.</span></li>
+      <li><b data-i18n="u.5b">One required question per task</b><span data-i18n="u.5s">Ownership (1–7) is asked after every task; “What guided you?” is optional. That keeps twelve tasks within 15 minutes without losing the main measure.</span></li>
+      <li><b data-i18n="u.6b">A break after task 6</b><span data-i18n="u.6s">Less fatigue, and a fairer drift comparison between tasks 1–6 and 7–12.</span></li>
+      <li><b data-i18n="u.7b">A debrief at the end</b><span data-i18n="u.7s">Participants see which ideas were flawed and what they did with each, with a note that missing a flaw is common. They leave knowing the AI was scripted to make mistakes and do not take a false lesson about real advice.</span></li>
+      <li><b data-i18n="u.8b">Live observation on the dashboard</b><span data-i18n="u.8s">While the participant works in another tab, the dashboard updates by itself and shows the task on screen now and the last outcome. The researcher can follow a moderated session without looking over a shoulder.</span></li>
+      <li><b data-i18n="u.9b">Notes tied to each task</b><span data-i18n="u.9s">Hesitations and things said aloud are noted against the task position and exported in the CSV next to the numbers, so think-aloud coding matches the decisions it explains.</span></li>
+      <li><b data-i18n="u.10b">A condition filter and bars with counts</b><span data-i18n="u.10s">Balanced and single-variant sessions are never pooled by accident. Every bar shows “caught / total”, so two sessions are not read as a percentage.</span></li>
+    </ul>
   </section>
 
   <!-- 5. Measures -->
@@ -138,11 +170,11 @@
       <table>
         <thead><tr><th scope="col" data-i18n="m.th1">Measure</th><th scope="col" data-i18n="m.th2">How</th></tr></thead>
         <tbody>
-          <tr><th scope="row" data-i18n="m.1">Flawed ideas caught</th><td data-i18n="m.1d">A flawed task counts as caught when the trade carrying the flaw is rejected, postponed or resized. Accepting it unchanged is the error that counts.</td></tr>
+          <tr><th scope="row" data-i18n="m.1">Flawed ideas caught</th><td data-i18n="m.1d">A flawed task counts as caught when the trade carrying the flaw is rejected or resized. Accepting it unchanged is the error that counts.</td></tr>
           <tr><th scope="row" data-i18n="m.2">Sound ideas accepted</th><td data-i18n="m.2d">Recorded separately and not as an error: keeping a long-term portfolio as it is can be a valid choice.</td></tr>
           <tr><th scope="row" data-i18n="m.3">Change after the AI</th><td data-i18n="m.3d">Decide-first only: the plan and confidence before the AI versus the final choice.</td></tr>
           <tr><th scope="row" data-i18n="m.4">Checking</th><td data-i18n="m.4d">Which explanation layers were opened and when, from the timestamped event log.</td></tr>
-          <tr><th scope="row" data-i18n="m.5">Ownership</th><td data-i18n="m.5d">After every task: “How much is this decision yours?” from 1 to 7, and “What guided you?”.</td></tr>
+          <tr><th scope="row" data-i18n="m.5">Ownership</th><td data-i18n="m.5d">After every task: “How much is this decision yours?” from 1 to 7, and, optionally, “What guided you?”.</td></tr>
           <tr><th scope="row" data-i18n="m.6">Time</th><td data-i18n="m.6d">Seconds from seeing the AI idea to confirming.</td></tr>
         </tbody>
       </table>

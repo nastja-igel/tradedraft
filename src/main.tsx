@@ -15,7 +15,7 @@ import type {OwnDecision} from './research-data'
 import {Dashboard} from './study/Dashboard'
 import {Start} from './study/Start'
 import {StudyRun, StudySetup} from './study/Study'
-import {summarizeChange} from './verdict'
+import {journalSummary, summarizeChange} from './verdict'
 
 const titles = [tx('Portfolio', 'Portfolio'), tx('Proposal', 'Vorschlag'), tx('Choose trades', 'Trades auswählen'), tx('Review', 'Prüfen'), tx('Journal', 'Journal')]
 // "Postpone" means something concrete: no order now, and the trade comes back as a reminder in a week.
@@ -333,6 +333,26 @@ function ChangeCard({own, trades, c}: {own: OwnDecision; trades: Trade[]; c: Dra
     </section>
   )
 }
+/* Journal at a glance: the investor's result next to the AI idea, in one card at the top. */
+function JournalSummary({trades, c}: {trades: Trade[]; c: Draft['choices']}) {
+  const s = journalSummary(trades, c)
+  return (
+    <section className="card change">
+      <h2>{tx('Your decision at a glance', 'Deine Entscheidung auf einen Blick')}</h2>
+      <div className="change-row">
+        <small>{tx('Your result', 'Dein Ergebnis')}</small>
+        <b>{s.final}</b>
+      </div>
+      <div className="change-row">
+        <small>{tx('AI idea', 'KI-Idee')}</small>
+        <b>{s.idea}</b>
+      </div>
+      <p className={'change-verdict' + (s.same ? '' : ' moved')}>
+        {s.same ? tx('You followed the AI idea as it was.', 'Du bist der KI-Idee unverändert gefolgt.') : tx('Your result differs from the AI idea.', 'Dein Ergebnis weicht von der KI-Idee ab.')}
+      </p>
+    </section>
+  )
+}
 /* Journal entry for runs that ended without the AI trades: keeping the portfolio or changing the limit. */
 function OutcomeCard({outcome, atlas, aiSeen}: {outcome: 'keep' | 'limit'; atlas: Trade; aiSeen: boolean}) {
   const now = (atlas.holding * 100) / s.total
@@ -522,8 +542,14 @@ function App() {
         {participant ? (
           <span className="demo">{participant}</span>
         ) : (
-          <button type="button" className="demo" onClick={() => setDemo(true)} aria-label={tx('Demo: prototype settings', 'Demo: Einstellungen des Prototyps')}>
-            Demo
+          <button type="button" className="demo settings-btn" onClick={() => setDemo(true)} aria-label={tx('Prototype settings', 'Einstellungen des Prototyps')}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+              />
+            </svg>
+            {tx('Settings', 'Einstellungen')}
           </button>
         )}
       </header>
@@ -654,6 +680,7 @@ function App() {
                 </div>
               </>
             )}
+            {page === 4 && tradeRun && !draft.own && <JournalSummary trades={trades} c={c} />}
             {page === 4 && participant && draft.post && (
               <section className="card study-end">
                 <h2>{tx('Thank you, that’s all', 'Danke, das war’s')}</h2>
