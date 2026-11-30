@@ -1,4 +1,5 @@
 import type {Lang} from '../config/i18n'
+import {materialsVersion} from '../config/materials'
 import type {Trade} from '../config/scenario'
 import {type Draft, effect} from './draft'
 
@@ -7,6 +8,8 @@ import {type Draft, effect} from './draft'
 export type RunMeta = {scenario: string; participant: string | null; hint: string; entry: string; lang: Lang}
 export type RunRecord = RunMeta & {
   version: 1
+  /** Wording of hints and options this run was made with (config/materials.ts). */
+  materials: string
   started: string | null
   ended: string | null
   durationS: number | null
@@ -26,6 +29,7 @@ export function buildRecord(draft: Draft, trades: Trade[], meta: RunMeta): RunRe
   const end = events.find((e) => e.type === 'confirm' || e.type === 'finish')?.t
   return {
     version: 1,
+    materials: materialsVersion,
     ...meta,
     started: iso(start),
     ended: iso(end),

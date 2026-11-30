@@ -62,8 +62,16 @@ describe('outcomes', () => {
     const csv = trialsCsv([session([trial('t05', [{trade: 'atlas', action: 'accept', amount: 400}])])])
     const lines = csv.split('\n')
     expect(lines).toHaveLength(2)
-    expect(lines[0]).toContain('participant,condition,lang')
+    expect(lines[0]).toContain('participant,condition,materials,lang')
     expect(lines[1]).toContain('t05,ai-first,false,,accepted,10')
+  })
+  it('records the materials version, empty for sessions saved before it existed', () => {
+    const old = session([trial('t05', [])])
+    const now = {...old, materials: '2026-11-30'}
+    const [, oldRow] = trialsCsv([old]).split('\n')
+    const [, newRow] = trialsCsv([now]).split('\n')
+    expect(oldRow).toContain(',balanced,,')
+    expect(newRow).toContain(',balanced,2026-11-30,')
   })
 })
 

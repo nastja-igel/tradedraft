@@ -34,6 +34,8 @@ export type Session = {
   condition?: Condition
   lang: Lang
   p: number
+  /** Study materials version (config/materials.ts); missing in sessions saved before it was recorded. */
+  materials?: string
   /** When the participant ticked the consent box; missing in sessions saved before consent was asked in the app. */
   consentAt?: number
   started: number
@@ -136,6 +138,7 @@ export function trialsCsv(sessions: Session[]): string {
   const head = [
     'participant',
     'condition',
+    'materials',
     'lang',
     'session_status',
     'position',
@@ -162,6 +165,7 @@ export function trialsCsv(sessions: Session[]): string {
     s.trials.map((trial) => [
       s.participant,
       s.condition ?? 'balanced',
+      s.materials ?? '',
       s.lang,
       s.status,
       trial.n,

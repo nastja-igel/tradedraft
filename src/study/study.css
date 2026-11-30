@@ -493,6 +493,14 @@
   border-radius: inherit;
   transition: width 0.4s ease;
 }
+.dash-table td .dash-version {
+  display: block;
+  font-size: 12px;
+  color: #a8b4b5;
+}
+.dash-table td .dash-version.old {
+  color: #f0c36a;
+}
 .dash-note.dash-warn {
   color: #f0c36a;
 }

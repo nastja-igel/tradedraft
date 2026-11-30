@@ -1,5 +1,6 @@
 import {type ChangeEvent, useEffect, useState} from 'react'
 import {lang, num, pc, t} from '../../config/i18n'
+import {materialsVersion} from '../../config/materials'
 import {hintLabels} from '../research'
 import {type Condition, conditions} from './assign'
 import {changedAfterAi, decisionSeconds, outcomeOf, type Session, summarize, trialsCsv, type VariantSummary} from './measure'
@@ -18,6 +19,8 @@ const outcomeText = {
   declined: t('rejected', 'abgelehnt')
 }
 
+// Sessions saved before the version was recorded ran with the earlier texts.
+const materialsOf = (s: Session) => s.materials ?? t('before 30 Nov', 'vor 30.11.')
 const conditionLabel = (c: Condition | undefined) => (!c || c === 'balanced' ? t('All six, balanced', 'Alle sechs, ausbalanciert') : t('Only: ', 'Nur: ') + hintLabels[c][0])
 const planText = {keep: t('keep', 'so lassen'), change: t('change', 'ändern'), unsure: t('unsure', 'unsicher')}
 
@@ -163,6 +166,14 @@ function Overview({sessions, onDeleted}: {sessions: Session[]; onDeleted: () => 
             )}
           </p>
         )}
+        {new Set(shown.map(materialsOf)).size > 1 && (
+          <p className="dash-note dash-warn" role="status">
+            {t(
+              'These sessions were run with different versions of the study texts (' + [...new Set(shown.map(materialsOf))].join(', ') + '). Compare them with care, or delete the old ones.',
+              'Diese Sitzungen liefen mit verschiedenen Versionen der Studientexte (' + [...new Set(shown.map(materialsOf))].join(', ') + '). Vergleiche sie mit Vorsicht oder lösche die alten.'
+            )}
+          </p>
+        )}
         <h3 className="dash-sub">{t('Flawed ideas caught, by variant', 'Fehlerhafte Ideen erkannt, nach Variante')}</h3>
         <CaughtBars rows={s.byVariant} />
         <p className="dash-note">
@@ -237,7 +248,10 @@ function Overview({sessions, onDeleted}: {sessions: Session[]; onDeleted: () => 
                           <small>{s.lang.toUpperCase()}</small>
                           {codeCount(s.participant) > 1 && <span className="pill missed">{t('code used ' + codeCount(s.participant) + '×', 'Code ' + codeCount(s.participant) + '× verwendet')}</span>}
                         </th>
-                        <td>{conditionLabel(s.condition)}</td>
+                        <td>
+                          {conditionLabel(s.condition)}
+                          <small className={'dash-version' + (materialsOf(s) === materialsVersion ? '' : ' old')}>{t('texts ', 'Texte ') + materialsOf(s)}</small>
+                        </td>
                         <td>{when(s.started)}</td>
                         <td>
                           <span className={'pill ' + s.status}>{s.status === 'finished' ? t('finished', 'fertig') : t('in progress · ', 'läuft · ') + s.trials.length + ' / ' + s.sequence.length}</span>
@@ -270,8 +284,8 @@ function SessionView({session, onDeleted, onChanged}: {session: Session; onDelet
   return (
     <section className="dash-card">
       <p className="dash-note">
-        {conditionLabel(session.condition)} · {when(session.started)} · {session.lang.toUpperCase()} · {session.status === 'finished' ? t('finished', 'fertig') : t('in progress', 'läuft')} · {session.trials.length} /{' '}
-        {session.sequence.length}
+        {conditionLabel(session.condition)} · {t('texts ', 'Texte ') + materialsOf(session)} · {when(session.started)} · {session.lang.toUpperCase()} ·{' '}
+        {session.status === 'finished' ? t('finished', 'fertig') : t('in progress', 'läuft')} · {session.trials.length} / {session.sequence.length}
       </p>
       <div className="dash-actions">
         <button type="button" className="dash-btn" onClick={() => downloadText('tradedraft-' + session.participant + '.json', JSON.stringify(session, null, 2), 'application/json')}>

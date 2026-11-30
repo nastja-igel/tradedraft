@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source of public/og.png (1200×630), the link preview of the landing.
+     Render: msedge --headless --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=public/og.png scripts/og.html
+     The underline is a text decoration, so it follows the words and never crosses the next line. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #f3f5f1;
+    color: #121a19;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    padding: 84px 80px 0;
+    box-sizing: border-box;
+  }
+  .eyebrow { font-size: 24px; letter-spacing: .04em; color: #5d6865; margin: 0 0 34px; }
+  h1 { font-size: 72px; line-height: 1.12; font-weight: 750; margin: 0; letter-spacing: -.01em; }
+  h1 span {
+    text-decoration: underline;
+    text-decoration-color: #2f9e74;
+    text-decoration-thickness: 10px;
+    text-underline-offset: 12px;
+    text-decoration-skip-ink: none;
+  }
+  .sub { position: absolute; left: 80px; bottom: 84px; margin: 0; font-size: 30px; }
+  .by { position: absolute; left: 80px; bottom: 38px; margin: 0; font-size: 30px; font-weight: 700; color: #2f9e74; }
+</style>
+</head>
+<body>
+  <p class="eyebrow">CONCEPT CASE · PRODUCT DESIGN × RESEARCH</p>
+  <h1>An AI second opinion<br>that <span>leaves the decision</span><br>with you</h1>
+  <p class="sub">TradeDraft — a mobile investing concept and research plan</p>
+  <p class="by">Anastasiia Ilina · Product designer</p>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {lang, money, pc, t} from '../../config/i18n'
+import {materialsVersion} from '../../config/materials'
 import type {HintMode} from '../../config/scenario'
 import {parseAmount} from '../amount'
 import type {Action} from '../draft'
@@ -44,7 +45,20 @@ export function StudyRun() {
   }
   function start(consentAt: number) {
     const p = participantNumber(pid)
-    persist({id: pid + '-' + Date.now(), participant: pid, condition, lang, p, consentAt, started: Date.now(), ended: null, status: 'running', sequence: buildSequence(p, condition), trials: []})
+    persist({
+      id: pid + '-' + Date.now(),
+      participant: pid,
+      condition,
+      lang,
+      p,
+      materials: materialsVersion,
+      consentAt,
+      started: Date.now(),
+      ended: null,
+      status: 'running',
+      sequence: buildSequence(p, condition),
+      trials: []
+    })
   }
   function record(trial: Trial) {
     if (!session) return

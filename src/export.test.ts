@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest'
+import {materialsVersion} from '../config/materials'
 import {scenario as s} from '../config/scenario'
 import type {Draft} from './draft'
 import {buildRecord} from './export'
@@ -21,6 +22,7 @@ describe('buildRecord', () => {
     }
     const r = buildRecord(draft, s.trades, meta)
     expect(r.participant).toBe('P07')
+    expect(r.materials).toBe(materialsVersion)
     expect(r.durationS).toBe(11)
     expect(r.events.map((e) => e.s)).toEqual([0, 3.5, 11])
     expect(r.trades).toEqual([
