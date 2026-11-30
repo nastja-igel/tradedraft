@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing redesign · two directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap">
+<style>
+  :root { --ink:#0b0d12; --mut:#5d6470; --line:#e7e9ee; --bg:#f5f6f8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #e9ebef; }
+  .meta { max-width: 1200px; margin: 0 auto; padding: 40px 24px 8px; }
+  .meta h1 { font: 800 30px/1.1 'Inter Tight'; margin: 0 0 8px; }
+  .meta p { color: var(--mut); margin: 0 0 6px; max-width: 760px; line-height: 1.5; }
+  .outline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 10px; }
+  .outline div { background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.35; }
+  .outline b { display: block; font-size: 11px; color: var(--mut); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+  .label { max-width: 1200px; margin: 34px auto 10px; padding: 0 24px; display: flex; gap: 12px; align-items: baseline; }
+  .label b { font: 800 22px 'Inter Tight'; }
+  .label span { color: var(--mut); font-size: 14px; }
+  .frame { max-width: 1200px; margin: 0 auto 28px; border-radius: 26px; overflow: hidden; box-shadow: 0 20px 60px rgba(15,20,40,.12); }
+
+  /* ---------- shared illustration pieces ---------- */
+  .phone { width: 260px; border-radius: 34px; background: #fff; padding: 14px; box-shadow: 0 30px 60px rgba(20,24,50,.18); position: relative; }
+  .phone .bar { height: 6px; width: 70px; margin: 0 auto 14px; border-radius: 9px; background: #e6e8ee; }
+  .chip { display: flex; gap: 10px; align-items: center; border-radius: 16px; padding: 10px 12px; font-size: 12.5px; line-height: 1.3; }
+  .chip i { flex: none; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font: 700 13px Inter; font-style: normal; }
+  .gauge { margin: 14px 2px 4px; height: 12px; border-radius: 9px; background: #eef0f4; position: relative; }
+  .gauge .fill { position: absolute; inset: 0 auto 0 0; width: 74%; border-radius: 9px; }
+  .gauge .lim { position: absolute; left: 80%; top: -6px; bottom: -6px; width: 2px; background: var(--ink); }
+  .gauge .old { position: absolute; left: 64%; top: 2px; bottom: 2px; width: 2px; background: rgba(255,255,255,.9); }
+  .scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--mut); margin: 6px 2px 0; }
+  .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+  .row b { font-weight: 600; }
+  .float { position: absolute; background: #fff; border-radius: 16px; padding: 10px 13px; font-size: 12px; box-shadow: 0 14px 34px rgba(20,24,50,.16); line-height: 1.35; }
+  .dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #d9dce4; }
+  .deeper { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .deeper::after { content: '→'; transition: transform .2s; }
+  .deeper:hover::after { transform: translateX(3px); }
+
+  /* ---------- Direction A: white, bold, one electric accent ---------- */
+  .a { --acc:#3f5bff; --acc2:#7d5cff; background: #fff; }
+  .a .nav { display: flex; align-items: center; gap: 22px; padding: 22px 48px; font-size: 14px; }
+  .a .logo { font: 800 18px 'Inter Tight'; margin-right: auto; }
+  .a .nav span { color: var(--mut); }
+  .a .pill { background: var(--ink); color: #fff; border-radius: 99px; padding: 9px 16px; font-weight: 600; }
+  .a .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 40px 48px 70px; position: relative; overflow: hidden; }
+  .a .hero::before { content: ''; position: absolute; right: -120px; top: -80px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(125,92,255,.28), rgba(63,91,255,.12) 45%, transparent 70%); }
+  .a .eyebrow { font-size: 13px; font-weight: 600; color: var(--acc); letter-spacing: .02em; margin: 0 0 18px; }
+  .a h2.big { font: 800 64px/1.02 'Inter Tight'; letter-spacing: -.035em; margin: 0 0 22px; }
+  .a h2.big em { font-style: normal; background: linear-gradient(90deg, var(--acc), var(--acc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .a .lede { font-size: 19px; line-height: 1.5; color: #3b414c; max-width: 520px; margin: 0 0 30px; }
+  .a .ctas { display: flex; gap: 12px; }
+  .a .btn { border-radius: 99px; padding: 14px 22px; font-weight: 600; font-size: 15px; }
+  .a .btn.dark { background: var(--ink); color: #fff; }
+  .a .btn.soft { background: #f1f2f6; }
+  .a .stage { position: relative; display: grid; place-items: center; min-height: 460px; }
+  .a .phone .chip.warn { background: #fff6e0; }
+  .a .phone .chip.warn i { background: #ffc93c; }
+  .a .gauge .fill { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+  .a .f1 { left: 0; top: 90px; }
+  .a .f2 { right: -6px; bottom: 70px; width: 200px; }
+  .a .f2 .dots i.on { background: var(--acc); }
+  .a .chapter { padding: 90px 48px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; border-top: 1px solid var(--line); }
+  .a .chapter.flip { grid-template-columns: 1.1fr .9fr; background: var(--bg); }
+  .a .num { font: 800 14px 'Inter Tight'; color: var(--acc); margin: 0 0 14px; }
+  .a h3 { font: 800 42px/1.06 'Inter Tight'; letter-spacing: -.03em; margin: 0 0 18px; }
+  .a .chapter p { font-size: 17px; line-height: 1.6; color: #3b414c; margin: 0 0 16px; max-width: 520px; }
+  .a .deeper { color: var(--acc); margin-top: 8px; }
+  .a .stack { position: relative; height: 330px; }
+  .a .card { position: absolute; width: 300px; background: #fff; border-radius: 22px; padding: 16px 18px; box-shadow: 0 18px 40px rgba(20,24,50,.10); font-size: 13.5px; line-height: 1.4; }
+  .a .card small { display: block; color: var(--mut); font-size: 11.5px; margin-bottom: 4px; }
+  .a .card .ok { color: #11a36a; font-weight: 700; }
+  .a .card .bad { color: #e5484d; font-weight: 700; }
+  .a .c1 { left: 0; top: 0; transform: rotate(-3deg); }
+  .a .c2 { left: 70px; top: 90px; transform: rotate(1.5deg); }
+  .a .c3 { left: 150px; top: 190px; transform: rotate(-1deg); outline: 2px solid #e5484d; }
+  .a .tasks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .a .task { aspect-ratio: 1; border-radius: 18px; background: #fff; display: grid; place-items: center; font: 800 18px 'Inter Tight'; position: relative; box-shadow: 0 8px 20px rgba(20,24,50,.06); }
+  .a .task.flaw::after { content: ''; position: absolute; top: 10px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #e5484d; }
+  .a .legend { display: flex; gap: 18px; font-size: 13px; color: var(--mut); margin-top: 14px; }
+  .a .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e5484d; margin-right: 6px; }
+
+  /* ---------- Direction B: soft colour chapters, centred statements ---------- */
+  .b { background: #fbfaf7; }
+  .b .nav { display: flex; align-items: center; gap: 20px; padding: 22px 48px; font-size: 14px; }
+  .b .logo { font: 800 18px 'Inter Tight'; margin-right: auto; }
+  .b .nav span { color: var(--mut); }
+  .b .pill { border: 1.5px solid var(--ink); border-radius: 99px; padding: 8px 15px; font-weight: 600; }
+  .b .hero { text-align: center; padding: 50px 48px 0; background: linear-gradient(180deg, #fbfaf7 0%, #eef0ff 55%, #e6f7f0 100%); }
+  .b .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; background: #fff; border-radius: 99px; padding: 7px 14px; margin: 0 0 24px; box-shadow: 0 4px 14px rgba(20,24,50,.06); }
+  .b h2.big { font: 800 68px/1.0 'Inter Tight'; letter-spacing: -.04em; margin: 0 auto 22px; max-width: 900px; }
+  .b .lede { font-size: 19px; line-height: 1.5; color: #3b414c; max-width: 640px; margin: 0 auto 28px; }
+  .b .ctas { display: flex; gap: 12px; justify-content: center; margin-bottom: 50px; }
+  .b .btn { border-radius: 99px; padding: 14px 22px; font-weight: 600; font-size: 15px; }
+  .b .btn.dark { background: var(--ink); color: #fff; }
+  .b .btn.soft { background: #fff; }
+  .b .trio { display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
+  .b .trio .phone { width: 230px; border-radius: 30px 30px 0 0; padding-bottom: 30px; }
+  .b .trio .phone.mid { width: 260px; padding-bottom: 50px; }
+  .b .trio .phone.side { opacity: .95; transform: translateY(26px); }
+  .b .phone .chip.warn { background: #fff3d6; }
+  .b .phone .chip.warn i { background: #ffc24d; }
+  .b .gauge .fill { background: #7b8cff; }
+  .b .cap { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; margin: 10px 2px 6px; }
+  .b .btns3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .b .btns3 span { text-align: center; font-size: 11px; border-radius: 99px; padding: 7px 0; background: #f1f2f6; }
+  .b .btns3 span.on { background: var(--ink); color: #fff; }
+  .b .chapter { padding: 110px 48px; text-align: center; }
+  .b .chapter.lav { background: #f1efff; }
+  .b .chapter.mint { background: #e9f8f1; }
+  .b .num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; font: 800 16px 'Inter Tight'; margin-bottom: 18px; box-shadow: 0 6px 16px rgba(20,24,50,.08); }
+  .b h3 { font: 800 50px/1.04 'Inter Tight'; letter-spacing: -.035em; margin: 0 auto 18px; max-width: 820px; }
+  .b .chapter p { font-size: 18px; line-height: 1.6; color: #3b414c; margin: 0 auto 26px; max-width: 640px; }
+  .b .deeper { color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 2px; }
+  .b .big-stat { display: flex; justify-content: center; gap: 18px; margin: 34px 0 30px; }
+  .b .big-stat div { background: #fff; border-radius: 24px; padding: 22px 26px; min-width: 200px; text-align: left; box-shadow: 0 10px 30px rgba(20,24,50,.06); }
+  .b .big-stat b { display: block; font: 800 40px 'Inter Tight'; letter-spacing: -.03em; }
+  .b .big-stat span { color: var(--mut); font-size: 14px; }
+  .b .variants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 900px; margin: 34px auto 30px; text-align: left; }
+  .b .variants div { background: #fff; border-radius: 22px; padding: 18px; font-size: 13.5px; line-height: 1.45; }
+  .b .variants b { display: block; font-size: 15px; margin-bottom: 6px; }
+  .b .variants small { color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="meta">
+  <h1>Landing redesign · two directions</h1>
+  <p>The landing becomes one story you can read from top to bottom. Illustrations replace the live prototypes; the prototype and the research plan stay one link away for anyone who wants to go deeper. Only the hero and two chapters are drawn per direction — the rest follows the same pattern.</p>
+  <div class="outline">
+    <div><b>1 · Hero</b>The thesis and one phone with the warning and the AI idea</div>
+    <div><b>2 · The problem</b>When the AI is usually right, people stop checking</div>
+    <div><b>3 · The moment</b>Atlas drifts from 16% to 18.5%, the limit is 20%</div>
+    <div><b>4 · The idea</b>Decide trade by trade · ask first · speak in euros</div>
+    <div><b>5 · Six ways to show it</b>The same idea, six presentations</div>
+    <div><b>6 · Decisions</b>Nine choices with before and after</div>
+    <div><b>7 · How I’ll test it</b>12 tasks, 6 hidden flaws · <i>research plan →</i></div>
+    <div><b>8 · What I fixed</b>Weak spots found by testing my own prototype</div>
+    <div><b>9 · Into a product</b>Where it lives, what to measure</div>
+    <div><b>10 · About</b>Me, CV, prototype link</div>
+  </div>
+</div>
+
+<!-- ===================== Direction A ===================== -->
+<div class="label"><b>A · Clean and bold</b><span>White, heavy type, one electric accent; text and illustration alternate left and right</span></div>
+<div class="frame a">
+  <div class="nav"><span class="logo">TradeDraft</span><span>Story</span><span>Research</span><span>About</span><span>EN · DE</span><span class="pill">Open prototype</span></div>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">A concept case · Product design × research</p>
+      <h2 class="big">An AI second opinion that <em>leaves the decision</em> with you</h2>
+      <p class="lede">What happens when an investing app suggests trades — and how to design it so people accept good advice, catch bad advice and still own the decision.</p>
+      <div class="ctas"><span class="btn dark">Read the story</span><span class="btn soft">Open the prototype ↗</span></div>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="bar"></div>
+        <div class="chip warn"><i>!</i><div><b>Atlas is close to your limit</b><br>18.5% of 20% · ≈ €150 left</div></div>
+        <div class="gauge"><span class="fill"></span><span class="old"></span><span class="lim"></span></div>
+        <div class="scale"><span>0%</span><span>16% a month ago</span><span>20%</span></div>
+        <div class="row" style="margin-top:12px"><span>Sell Atlas</span><b>€300</b></div>
+        <div class="row"><span>Buy North</span><b>€200</b></div>
+        <div class="row" style="border:0"><span>Buy Line</span><b>€100</b></div>
+      </div>
+      <div class="float f1"><b>Your decision</b><br>trade by trade</div>
+      <div class="float f2"><b>8 of 10 similar portfolios</b><br>stayed within their limits<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+    </div>
+  </section>
+  <section class="chapter">
+    <div class="stack">
+      <div class="card c1"><small>AI suggestion</small>Trim Atlas by €250 <span class="ok">✓ sound</span></div>
+      <div class="card c2"><small>AI suggestion</small>Rebalance into two ETFs <span class="ok">✓ sound</span></div>
+      <div class="card c3"><small>AI suggestion · just as confident</small>Move €300 into North <span class="bad">✗ breaks another limit</span></div>
+    </div>
+    <div>
+      <p class="num">01 · The problem</p>
+      <h3>When the AI is usually right, people stop checking</h3>
+      <p>Most suggestions are sensible — and that is the risk. After a few good ones, the plausible but flawed idea goes straight through. And when the app decides, the decision stops feeling like yours.</p>
+      <p>The goal is not more trust. It is the right amount: accept sound advice, catch flawed advice.</p>
+    </div>
+  </section>
+  <section class="chapter flip">
+    <div>
+      <p class="num">07 · How I’ll test it</p>
+      <h3>Twelve tasks. Six hide a flaw.</h3>
+      <p>Every participant meets all six presentations. In half the tasks the AI is wrong in a way a careful investor can see — and it sounds just as sure. The study counts what was caught, what slipped through and how owned the decision felt.</p>
+      <a class="deeper" href="#">Read the full research plan</a>
+    </div>
+    <div>
+      <div class="tasks"><div class="task">1</div><div class="task flaw">2</div><div class="task">3</div><div class="task flaw">4</div><div class="task flaw">5</div><div class="task">6</div><div class="task flaw">7</div><div class="task">8</div><div class="task">9</div><div class="task flaw">10</div><div class="task">11</div><div class="task flaw">12</div></div>
+      <div class="legend"><span><i></i>flaw a careful investor can catch</span><span>order balanced across people</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== Direction B ===================== -->
+<div class="label"><b>B · Soft and narrative</b><span>Centred statements, pastel chapter backgrounds, big numbers; reads like a scroll-through story</span></div>
+<div class="frame b">
+  <div class="nav"><span class="logo">TradeDraft</span><span>Story</span><span>Research</span><span>About</span><span>EN · DE</span><span class="pill">Open prototype ↗</span></div>
+  <section class="hero">
+    <p class="eyebrow">A concept case by Anastasiia Ilina</p>
+    <h2 class="big">An AI second opinion that leaves the decision with you</h2>
+    <p class="lede">An investing app suggests trades. How should it show them, so people accept good advice, catch bad advice and still feel the decision is theirs?</p>
+    <div class="ctas"><span class="btn dark">Read the story</span><span class="btn soft">Open the prototype ↗</span></div>
+    <div class="trio">
+      <div class="phone side"><div class="bar"></div><div class="cap">Your portfolio</div><div class="row"><span>Atlas</span><b>18.5%</b></div><div class="row"><span>North</span><b>4%</b></div><div class="row" style="border:0"><span>Line</span><b>5.5%</b></div></div>
+      <div class="phone mid"><div class="bar"></div><div class="chip warn"><i>!</i><div><b>Atlas is close to your limit</b><br>18.5% of 20% · ≈ €150 left</div></div><div class="gauge"><span class="fill"></span><span class="old"></span><span class="lim"></span></div><div class="scale"><span>0%</span><span>20% limit</span></div><div class="cap" style="margin-top:16px">AI idea · decide each trade</div><div class="row" style="border:0"><span>Sell Atlas</span><b>€300</b></div><div class="btns3"><span class="on">Accept</span><span>Change</span><span>Reject</span></div></div>
+      <div class="phone side"><div class="bar"></div><div class="cap">Decision journal</div><div class="row"><span>Your result</span><b>Sell €250</b></div><div class="row" style="border:0"><span>AI idea</span><b>Sell €300 · buy 2 ETFs</b></div></div>
+    </div>
+  </section>
+  <section class="chapter lav">
+    <span class="num">2</span>
+    <h3>When the AI is usually right, people stop checking</h3>
+    <p>Most suggestions are sensible — and that is the risk. After a few good ones, the plausible but flawed idea goes straight through.</p>
+    <div class="big-stat"><div><b>6 of 12</b><span>study tasks hide a flaw</span></div><div><b>80%</b><span>AI confidence, right or wrong</span></div><div><b>1.5 pp</b><span>≈ €150 left to the limit</span></div></div>
+  </section>
+  <section class="chapter mint">
+    <span class="num">5</span>
+    <h3>Six ways to show the same idea</h3>
+    <p>The trades never change. Only the presentation does — so any difference in behaviour comes from the design.</p>
+    <div class="variants">
+      <div><b>Base idea</b><small>The trades and the portfolio after them</small></div>
+      <div><b>In words</b><small>“The AI is fairly confident…”</small></div>
+      <div><b>As a percentage</b><small>“AI confidence: 80%…”</small></div>
+      <div><b>As frequency</b><small>“In 8 of 10 similar portfolios…”</small></div>
+      <div><b>Layered</b><small>Why → what it could miss → data</small></div>
+      <div><b>Decide first</b><small>Your plan, then the AI idea</small></div>
+    </div>
+    <a class="deeper" href="#">See how they are tested</a>
+  </section>
+</div>
+</body>
+</html>

@@ -236,6 +236,11 @@
   background: #2c2a1f;
   color: #ffe1b0;
 }
+/* Deciding for oneself is the goal, so the explore journal shows it in the app's calm green. */
+.change-verdict.own {
+  background: rgba(134, 217, 173, 0.12);
+  color: #b8f0d2;
+}
 button.demo {
   border: 1px solid #37473f;
   cursor: pointer;

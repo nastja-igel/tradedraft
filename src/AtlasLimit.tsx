@@ -1,15 +1,15 @@
 import {type ReactNode, useRef, useState} from 'react'
-import {lang, money, pc, pp, t} from '../config/i18n'
+import {lang, money, pc, t} from '../config/i18n'
 import {entryMode, previousShares, scenario as s} from '../config/scenario'
 import './atlas-detail.css'
 
 const previous = previousShares
 export const returnSale = Math.round((s.trades[0].holding - (s.total * previous[0]) / 100) * 100) / 100
 const parts = [...s.trades.map((t) => ({name: t.name, amount: t.holding})), {name: t('Other assets', 'Weitere Anlagen'), amount: s.other}, {name: t('Cash', 'Guthaben'), amount: s.cash}]
-const colors = ['#b6a1e2', '#83aeca', '#b7bf90', '#718d92', '#d1beaa']
+const colors = ['#8fdcb8', '#83aeca', '#b7bf90', '#718d92', '#d1beaa']
 const ranges = parts.map((_, i) => ({start: (parts.slice(0, i).reduce((n, x) => n + x.amount, 0) * 100) / s.total, end: (parts.slice(0, i + 1).reduce((n, x) => n + x.amount, 0) * 100) / s.total}))
 const share = (i: number) => (parts[i].amount * 100) / s.total
-const tag = (g: number) => (g < 0 ? t('over limit', 'über Limit') : g === 0 ? t('at limit', 'Limit erreicht') : g <= 2 ? t('near limit', 'nahe am Limit') : '')
+const tag = (g: number) => (g < 0 ? t('Over limit', 'Über Limit') : g === 0 ? t('At limit', 'Limit erreicht') : g <= 2 ? t('Near limit', 'Nahe am Limit') : '')
 const atlas = s.trades[0].name
 /* Raising a limit silences the warning without changing the portfolio ("moving the goalposts").
    That is a legitimate choice, so it is not blocked — but the old limit stays visible and the
@@ -93,7 +93,8 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
           aria-label={t('A month ago ', 'Vor einem Monat ') + pc(old) + t(', now ', ', jetzt ') + pc(value) + '. ' + (cap === null ? t('No limit set', 'Kein Limit festgelegt') : t('Limit ', 'Limit ') + pc(cap))}
         >
           <div className="ad-gap">
-            {gap === null ? t('No limit', 'Ohne Limit') : (gap < 0 ? t('over by ', 'darüber um ') : gap === 0 ? t('at the limit · ', 'genau am Limit · ') : t('room ', 'Puffer ')) + pp(Math.abs(gap))}
+            {/* Plain percentages, not "pp": the share of the portfolio that is left or over. */}
+            {gap === null ? t('No limit', 'Ohne Limit') : gap < 0 ? t(pc(-gap) + ' over', pc(-gap) + ' darüber') : gap === 0 ? t('At the limit', 'Genau am Limit') : t(pc(gap) + ' left', 'noch ' + pc(gap))}
           </div>
           <div className="ad-track">
             {cap !== null && <div className="ad-over" style={{left: x(cap)}} />}
@@ -126,16 +127,16 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
             <div>
               <small>{gap < 0 ? t('Over the limit', 'Über dem Limit') : t('Room to limit', 'Puffer bis zum Limit')}</small>
               <strong>≈ {money(Math.abs((s.total * gap) / 100))}</strong>
-              <small>{pp(Math.abs(gap))}</small>
+              <small>{t(pc(Math.abs(gap)) + ' of the portfolio', pc(Math.abs(gap)) + ' des Portfolios')}</small>
             </div>
           )}
           <div>
             <small>{t('This month', 'Diesen Monat')}</small>
             <strong>
               {change > 0 ? '+' : ''}
-              {pp(change)}
+              {pc(change)}
             </strong>
-            <small>{change === 0 ? t('no change', 'unverändert') : t('change in share', 'Veränderung des Anteils')}</small>
+            <small>{change === 0 ? t('No change', 'Unverändert') : t('of the portfolio', 'des Portfolios')}</small>
           </div>
         </div>
         <div className="ad-meaning">
@@ -146,11 +147,21 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
             {lang2(
               <>
                 If {p.name} falls 10%, the portfolio loses about <b>{money(p.amount * 0.1)}</b>.
-                {Math.abs(change) >= 0.5 && <> A month ago it would have been {money(Math.round(((s.previousTotal * old) / 100) * 0.1))}.</>}
+                {Math.abs(change) >= 0.5 && (
+                  <>
+                    {' '}
+                    A month ago, with the portfolio at {money(s.previousTotal)}, it would have been {money(Math.round(((s.previousTotal * old) / 100) * 0.1))}.
+                  </>
+                )}
               </>,
               <>
                 Fällt {p.name} um 10&nbsp;%, verliert das Portfolio etwa <b>{money(p.amount * 0.1)}</b>.
-                {Math.abs(change) >= 0.5 && <> Vor einem Monat wären es {money(Math.round(((s.previousTotal * old) / 100) * 0.1))} gewesen.</>}
+                {Math.abs(change) >= 0.5 && (
+                  <>
+                    {' '}
+                    Vor einem Monat, bei einem Portfolio von {money(s.previousTotal)}, wären es {money(Math.round(((s.previousTotal * old) / 100) * 0.1))} gewesen.
+                  </>
+                )}
               </>
             )}
           </p>
@@ -185,6 +196,7 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
             >
               {t('Change limit', 'Limit ändern')}
             </button>
+            {editing && !readOnly && limitForm(i)}
             {!limitChanged && (
               <button type="button" className="ad-secondary" onClick={onKeep}>
                 {t('Keep as is, no trades', 'So lassen, keine Trades')}
@@ -211,51 +223,70 @@ export function AtlasLimit({limit, onLimit, onCompare, readOnly = false, chart =
                   {t('Change limit', 'Limit ändern')}
                 </button>
               )}
+              {editing && !readOnly && limitForm(i)}
             </>
           )
         )}
-        {editing && !readOnly && (
-          <form
-            className="atlas-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const n = Number(raw)
-              if (n > 0 && n <= 100) {
-                if (i === 0) onLimit(n, reason ?? undefined)
-                else onNorth?.(n)
-                setEditing(false)
-                setReason(null)
-              }
-            }}
-          >
-            <label>
-              {t('Your limit for ', 'Dein Limit für ')}
-              {p.name}, %<input autoFocus required type="number" min=".1" max="100" step=".1" value={raw} onChange={(e) => setRaw(e.target.value)} />
-            </label>
-            {i === 0 && (
-              <>
-                {Number(raw) > startLimit && Number(raw) > value && (
-                  <p className="atlas-form-note">
-                    {t(
-                      'A higher limit removes the warning, but ' + p.name + ' stays at ' + pc(value) + ' of the portfolio.',
-                      'Ein höheres Limit entfernt die Warnung, aber ' + p.name + ' bleibt bei ' + pc(value) + ' des Portfolios.'
-                    )}
-                  </p>
-                )}
-                <fieldset className="atlas-reasons">
-                  <legend>{t('Why are you changing it? · optional', 'Warum änderst du es? · freiwillig')}</legend>
-                  {(Object.keys(limitReasons) as LimitReason[]).map((key) => (
-                    <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(reason === key ? null : key)}>
-                      {limitReasons[key]}
-                    </button>
-                  ))}
-                </fieldset>
-              </>
-            )}
-            <button type="submit">{t('Save limit', 'Limit speichern')}</button>
-          </form>
-        )}
       </>
+    )
+  }
+  /* The limit form opens right under the "Change limit" button and says what the new value would change. */
+  function limitForm(i: number) {
+    const p = parts[i]
+    const value = share(i)
+    const n = Number(raw)
+    const valid = raw !== '' && n > 0 && n <= 100
+    const nextGap = n - value
+    return (
+      <form
+        className="atlas-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const n = Number(raw)
+          if (n > 0 && n <= 100) {
+            if (i === 0) onLimit(n, reason ?? undefined)
+            else onNorth?.(n)
+            setEditing(false)
+            setReason(null)
+          }
+        }}
+      >
+        <label>
+          {t('Your limit for ', 'Dein Limit für ')}
+          {p.name}, %<input autoFocus required type="number" inputMode="decimal" min=".1" max="100" step=".1" value={raw} onChange={(e) => setRaw(e.target.value)} />
+        </label>
+        {valid && (
+          <p className="atlas-form-preview" aria-live="polite">
+            {nextGap < 0
+              ? t('With ' + pc(n) + ': ' + p.name + ' would be ' + pc(-nextGap) + ' over the limit.', 'Mit ' + pc(n) + ': ' + p.name + ' läge ' + pc(-nextGap) + ' über dem Limit.')
+              : t(
+                  'With ' + pc(n) + ': ' + pc(nextGap) + ' left, about ' + money((s.total * nextGap) / 100) + (tag(nextGap) ? ' · ' + tag(nextGap).toLowerCase() : ' · no warning'),
+                  'Mit ' + pc(n) + ': noch ' + pc(nextGap) + ', etwa ' + money((s.total * nextGap) / 100) + (tag(nextGap) ? ' · ' + tag(nextGap) : ' · keine Warnung')
+                )}
+          </p>
+        )}
+        {i === 0 && (
+          <>
+            {n > startLimit && n > value && (
+              <p className="atlas-form-note">
+                {t(
+                  'A higher limit removes the warning, but ' + p.name + ' stays at ' + pc(value) + ' of the portfolio.',
+                  'Ein höheres Limit entfernt die Warnung, aber ' + p.name + ' bleibt bei ' + pc(value) + ' des Portfolios.'
+                )}
+              </p>
+            )}
+            <fieldset className="atlas-reasons">
+              <legend>{t('Why are you changing it? · optional', 'Warum änderst du es? · freiwillig')}</legend>
+              {(Object.keys(limitReasons) as LimitReason[]).map((key) => (
+                <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(reason === key ? null : key)}>
+                  {limitReasons[key]}
+                </button>
+              ))}
+            </fieldset>
+          </>
+        )}
+        <button type="submit">{t('Save limit', 'Limit speichern')}</button>
+      </form>
     )
   }
   const room = money(Math.abs((s.total * atlasGap) / 100))

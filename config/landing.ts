@@ -1,5 +1,3 @@
-import type {Lang} from './i18n'
-
 /* Landing page strings. English lives in the index.html markup; the German versions
    are here, keyed like the data-i18n / data-i18n-aria attributes. */
 export const landingDE: Record<string, string> = {
@@ -14,7 +12,8 @@ export const landingDE: Record<string, string> = {
   'hero.lede': 'TradeDraft ist ein mobiles Konzept für Selbstanleger und ein Plan, um zu testen, wann ein KI-Vorschlag hilft, Risiken zu erkennen, und wann Menschen sich zu sehr darauf verlassen.',
   'hero.cta1': 'Einen Trade ausprobieren',
   'hero.cta2': 'Forschungsplan lesen',
-  'hero.status': 'Gebaut: ein Trade in allen sechs Varianten, mit Ereignisprotokoll und Datenexport. Als Nächstes: die übrigen 11 Aufgaben, dann ein Pilot.',
+  'hero.status':
+    'Gebaut: ein Trade zum Erkunden in allen sechs Varianten, ein Studienmodus mit allen 12 Aufgaben, Einwilligung und Auflösung sowie ein Dashboard für Forschende. Als Nächstes: ein Pilot mit 3–4 Personen.',
   'hero.who': '<b>Anastasiia Ilina</b> · Produktdesignerin · <a href="#about">Über mich</a>',
   'hero.built': 'Von mir entworfen und gebaut, in React und TypeScript, mit Unit-Tests und CI.',
   'nav.cv': 'CV (PDF)',
@@ -66,7 +65,7 @@ export const landingDE: Record<string, string> = {
   'try.ai': 'Idee sofort sichtbar',
   'try.own': 'Ihr Plan, dann die Idee',
   'de.eyebrow': 'Designentscheidungen',
-  'de.h2': 'Sechs Entscheidungen und warum',
+  'de.h2': 'Neun Entscheidungen und warum',
   'de.p': 'Jede begann als Problem in einer früheren Version des Screens.',
   'd1.h': 'Das Limit ist eine Grenze, kein weiterer Balken',
   'd1.p':
@@ -95,20 +94,32 @@ export const landingDE: Record<string, string> = {
   'd6.p':
     'Jede Entscheidung wird neben der KI-Idee festgehalten. Im Modus „Erst selbst entscheiden“ bleibt auch der Plan von vor der KI erhalten, sodass sowohl die anlegende Person als auch das Forschungsteam sehen, was die KI verändert hat.',
   'd6.i': 'Statt einer reinen Orderhistorie',
+  'd7.h': 'Ein höheres Limit ist erlaubt, aber nie stillschweigend',
+  'd7.p':
+    'Ein höheres Limit lässt die Warnung verschwinden, während Atlas genau dort bleibt, wo es war. Das Formular zeigt das alte Limit weiter an, sagt das offen und fragt freiwillig nach dem Grund. Die Änderung ist eine legitime Wahl und wird nicht blockiert, aber sie ist kein unsichtbarer Ausweg mehr.',
+  'd7.i': 'Statt eines Limitfelds, das die Warnung leise entfernt',
+  'd8.h': 'Die Idee in Euro, neben den Limits',
+  'd8.p':
+    'Der KI-Vorschlag nennt zuerst, was tatsächlich passieren würde – Atlas für 300 € verkaufen, North für 200 € und Line für 100 € kaufen –, dann die Anteile vorher und nachher, mit dem Limit jeder Position in derselben Zeile. Die Prüfung, die die Idee bestehen muss, steht direkt daneben.',
+  'd8.i': 'Statt Prozentwerten ohne Beträge und Limits',
+  'd9.h': 'Nein ist eine vollwertige Antwort',
+  'd9.p':
+    '„So lassen, keine Trades“ ist ein richtiger Button an der Position und im KI-Vorschlag und endet wie jede andere Wahl mit einem Journaleintrag. „In 7 Tagen erinnern“ legt eine datierte Erinnerung auf den Startbildschirm, damit das Verschieben irgendwohin führt.',
+  'd9.i': 'Statt eines Zurück-Pfeils als einzigem Weg, abzulehnen',
   'va.eyebrow': 'Oberflächenvarianten',
   'va.h2': 'Sechs Wege, dieselbe KI-Idee zu zeigen',
   'va.p':
-    'Die Trades bleiben gleich. Nur die Darstellung der Idee ändert sich, damit sich Unterschiede im Verhalten auf die Darstellung zurückführen lassen. Die KI ist vorgegeben, darum trägt jede Variante dieselbe Botschaft: 80 % = 8 von 10 ≈ „ziemlich sicher“.',
+    'Die Trades bleiben gleich. Nur die Darstellung der Idee ändert sich, damit sich Unterschiede im Verhalten auf die Darstellung zurückführen lassen. Die KI ist vorgegeben, darum macht jede Variante dieselbe Aussage mit derselben Sicherheit: 80 % = 8 von 10 ≈ „ziemlich sicher“.',
   'tag.built': 'Im Prototyp',
   'va.try': 'Diese Variante ausprobieren ↗',
   'v1.h': 'Basisidee',
   'v1.s': 'Atlas für 300 € verkaufen, North für 200 € und Line für 100 € kaufen, mit der Wirkung auf jede Position.',
   'v1.t': 'Grundniveau des Vertrauens in einen nackten Vorschlag.',
   'v2.h': 'Sicherheit in Worten',
-  'v2.s': '„Die KI ist sich bei dieser Idee ziemlich sicher.“',
+  'v2.s': '„Die KI ist sich ziemlich sicher, dass mit dieser Idee jede Position in den nächsten drei Monaten im Limit bleibt.“',
   'v2.t': 'Ob ein sprachliches Label das Vertrauen kalibriert.',
   'v3.h': 'Sicherheit in Prozent',
-  'v3.s': '„Sicherheit der KI: 80 %.“',
+  'v3.s': '„Sicherheit der KI: 80 %, dass mit dieser Idee jede Position in den nächsten drei Monaten im Limit bleibt.“',
   'v3.t': 'Ob eine Zahl hilft oder zum Annehmen verleitet.',
   'v4.h': 'Sicherheit als Häufigkeit',
   'v4.s': '„In 8 von 10 ähnlichen Portfolios hielten solche Ideen in den folgenden drei Monaten jede Position im Limit.“',
@@ -130,7 +141,32 @@ export const landingDE: Record<string, string> = {
   'rs.3s': 'Pilot mit 3–4 Personen, 8–12 moderiert mit lautem Denken, 40–60 unmoderiert',
   'rs.4b': 'Ziele vorab',
   'rs.4s': 'Eine Variante gewinnt nur, wenn 75 % ihren Fehler erkennen, die Urheberschaft bei 5 von 7 bleibt und gute Entscheidungen nicht langsamer werden',
-  'rs.built': 'Der Prototyp führt die Studie bereits durch: Codes für Teilnehmende, feste Reihenfolge, Ereignisprotokoll mit Zeitstempeln und ein Dashboard für Forschende mit CSV-Export.',
+  'rs.built':
+    'Der Prototyp führt die Studie bereits wie eine Laborsitzung durch: Die Studienleitung wählt die Bedingung, die Person gibt ihren Code ein und willigt ein, 12 Aufgaben mit Pause, eine Auflösung am Ende und ein Live-Dashboard für Forschende mit Notizen und CSV-Export.',
+  'it.eyebrow': 'Den eigenen Prototyp testen',
+  'it.h2': 'Was ich korrigiert habe, bevor jemand anderes es sah',
+  'it.p': 'Der Gang durch jeden Bildschirm – als teilnehmende Person und als Forscherin – zeigte Schwachstellen, die die Ergebnisse unzuverlässig gemacht hätten.',
+  'it.1h': 'Drei Formate der Sicherheit sagten Verschiedenes',
+  'it.1p':
+    'Die Häufigkeitsvariante nannte ein Ergebnis und einen Zeitraum, Worte und Prozent nicht. Jetzt machen alle drei dieselbe Aussage, nur das Format unterscheidet sich, und die Prozentzahl entspricht genau „8 von 10“.',
+  'it.2h': '„Erst selbst entscheiden“ verriet die Antwort',
+  'it.2p': 'Eine Planoption beschrieb die KI-Idee fast wörtlich, was „entsprach meinem Plan“ aufgebläht hätte. Die Optionen sind jetzt neutral.',
+  'it.3h': 'Eine Abkürzung speicherte Entscheidungen, die niemand traf',
+  'it.3p': '„Rückkehr zu 16 %“ markierte die ETF-Trades als abgelehnt. Jetzt füllt sie nur einen Betrag vor und führt zur Auswahl, wo jeder Trade weiterhin entschieden wird.',
+  'it.4h': '„Erkannt“ war zu großzügig',
+  'it.4p': 'Jede Änderung an einem fehlerhaften Trade zählte als erkannter Fehler. Eine Änderung, die den Fehler bestehen lässt, gilt jetzt als „teilweise“: bemerkt, nicht behoben.',
+  'pd.eyebrow': 'Vom Prototyp zum Produkt',
+  'pd.h2': 'Was das in einer echten App bedeuten würde',
+  'pd.1h': 'Wo es lebt',
+  'pd.1p': 'Im Anlagebereich einer Finanz-App: die Limitwarnung an der Position, KI-Optionen einen Tipp entfernt und das Journal neben der Orderhistorie.',
+  'pd.2h': 'Was nach dem Start zu beobachten ist',
+  'pd.2p': 'Wie oft Menschen eine KI-Idee ändern oder ablehnen, wie oft sie ein Limit erhöhen statt zu handeln, und ob die Zustimmung Woche für Woche steigt, ohne dass mehr geprüft wird.',
+  'pd.3h': 'Wie man es ausrollt',
+  'pd.3p':
+    'Zuerst die Variante, die die Studie gewinnt, für einen kleinen Teil der Anlegenden, im Vergleich zum heutigen Ablauf: geänderte Ideen, erhöhte Limits und wie Menschen ihre Entscheidung eine Woche später bewerten.',
+  'pd.4h': 'Was offen bleibt',
+  'pd.4p':
+    'Echtes Geld verändert das Verhalten, und eine echte KI macht unordentlichere Fehler als eine vorgegebene. Eine Tagebuchstudie über mehrere Wochen würde zeigen, ob sich Vertrauen so verschiebt, wie eine Sitzung es andeutet.',
   'rs.cta1': 'Den ganzen Forschungsplan lesen',
   'rs.cta2': 'Studienprototyp öffnen ↗',
   'ab.eyebrow': 'Über mich',
@@ -138,16 +174,58 @@ export const landingDE: Record<string, string> = {
   'ab.p':
     'Ich bin Anastasiia Ilina, Produktdesignerin und Business-Analystin. Meine jüngsten Arbeiten stellen dieselbe Frage an verschiedenen Orten: Wie sollte KI-Rat gezeigt werden, damit Menschen ihm vertrauen, wenn er stimmt, und eingreifen, wenn er falsch ist?',
   'ab.l1': 'Maritim: Fernüberwachung eines autonomen Schiffs mit KI-Ausweichempfehlung',
-  'ab.l2': 'Gesundheit: Ärztinnen und Ärzte und KI-Hinweise zum Zustand eines Patienten',
+  'ab.l2': 'Gesundheit: Ärztinnen und Ärzte und KI-Hinweise zum Zustand eines Patienten · noch nicht öffentlich',
   'ab.self': 'Die Reliance-Lab-Projekte sind eigene Forschungsinitiativen: Szenario, Studienlogik und Prototypen stammen von mir.',
-  'ab.facts': 'MSc Digital Product Design, 2026 (mit Auszeichnung). Wohnhaft in Tiflis, offen für einen Umzug nach Spanien, Portugal oder London. Ab September 2027 in Vollzeit verfügbar.',
+  'ab.facts': 'MSc Digital Product Design, 2026 (mit Auszeichnung). Wohnhaft in Tiflis, offen für einen Umzug nach Spanien, Portugal oder ins Vereinigte Königreich. Ab September 2027 in Vollzeit verfügbar.',
   'ab.langs': 'Sprachen: Englisch (C1), Deutsch (C1), Russisch (Muttersprache), Norwegisch (in Arbeit).',
   'ab.l3a': 'TradeDraft-Prototyp',
   'ab.l3': 'Investieren: der Fall auf dieser Seite',
   'cta.h': 'Bewerbung für das Revolut Graduate Programme 2027 · Product Design · September-Einstieg.',
   'cta.cv': 'CV (PDF)',
   'cta.proto': 'Prototyp',
-  foot: 'Fiktive Daten. Keine Anlageberatung. TradeDraft ist ein unabhängiges Konzept und mit keinem Unternehmen verbunden.'
+  foot: 'Fiktive Daten. Keine Anlageberatung. TradeDraft ist ein unabhängiges Konzept und mit keinem Unternehmen verbunden.',
+  // Story landing: navigation, the 0–25% rulers and the screen illustrations
+  'nav.story': 'Die Geschichte',
+  'nav.about': 'Über mich',
+  'h.h1': 'Eine KI-Zweitmeinung, die Ihnen die Entscheidung lässt',
+  'h.cta1': 'Die Geschichte lesen',
+  'h.cta2': 'Den Prototyp ausprobieren ↗',
+  'rl.now': 'Atlas jetzt',
+  'rl.limit': 'Ihr Limit, 20 %',
+  'rl.month': 'vor einem Monat',
+  'rl.after': 'Atlas nach der KI-Idee',
+  'rl.north': 'Limit von North, 5 %',
+  'rl.northafter': 'North nach der Idee',
+  'm.h2': 'Eine ruhige Warnung, in Euro',
+  'm.p':
+    'Noch ist nichts falsch, also bleibt die App ruhig: ein bernsteinfarbener Hinweis statt eines Alarms und der verbleibende Spielraum in Euro. „Fällt Atlas um 10 %, verliert das Portfolio etwa 185 €; vor einem Monat wären es 155 € gewesen.“',
+  'm.p2': 'Von hier aus kann die Person das Portfolio so lassen, das Limit ändern oder die KI nach Optionen fragen. Jeder Weg endet im selben Entscheidungsjournal.',
+  'f.h2': 'Die Idee klang genauso sicher',
+  'f.p':
+    'In einer der Studienaufgaben schlägt die KI vor: „300 € in North umschichten.“ Sie ist sich wie immer zu 80 % sicher. Doch in diesem Portfolio hat North ein eigenes Limit von 5 %, und die Idee bringt es auf 7,5 %. Sechs der zwölf Aufgaben verbergen einen solchen Fehler.',
+  'f.p2': 'Um diesen Moment dreht sich der ganze Fall: Schaut die Person nach einer Reihe guter Ideen noch auf die Limits, bevor sie auf „Annehmen“ tippt?',
+  'tr.p': 'Jeder Trade zeigt den Anteil, den er hinterlassen würde, neben dem Limit, das er einhalten muss – die Prüfung steht genau dort, wo entschieden wird.',
+  'r.h2': 'Zwölf Aufgaben. Sechs überschreiten eine Linie.',
+  'r.lim': 'Limit der Position',
+  'r.sound': 'gute Idee',
+  'r.flaw': 'fehlerhafte Idee',
+  'r.cap': 'Jeder Balken ist die Position, die eine Idee verändert, gemessen am eigenen Limit dieser Position.',
+  'il.warn': 'Atlas ist nahe an Ihrem Limit',
+  'il.warn2': '18,5 % von 20 % · noch etwa 150 €',
+  'il.room': 'Spielraum bis zum Limit',
+  'il.fall': 'Fällt Atlas um 10 %',
+  'il.opt': 'Optionen ansehen',
+  'il.lim': 'Limit ändern',
+  'il.keep': 'So lassen',
+  'il.trades': 'Trades in der Idee',
+  'il.sellA': 'Atlas verkaufen',
+  'il.buyN': 'North kaufen',
+  'il.buyL': 'Line kaufen',
+  'il.acc': 'Annehmen',
+  'il.chg': 'Ändern',
+  'il.rej': 'Ablehnen',
+  'il.flawcap': 'KI-Idee · zu 80 % sicher',
+  'il.flawnote': 'North 4,5 % → 7,5 % · sein Limit liegt bei 5 %'
 }
 
 export const landingAriaDE: Record<string, string> = {
@@ -155,18 +233,14 @@ export const landingAriaDE: Record<string, string> = {
   sections: 'Abschnitte',
   lang: 'Sprache',
   toggle: 'Wie die KI-Idee gezeigt wird',
-  facts: 'Der Fall in Zahlen',
-  tryswitch: 'Welcher Modus gezeigt wird',
-  drift: 'Anteil von Atlas: 16 % vor einem Monat, 18,5 % jetzt, Limit 20 %'
+  'rl.a0': 'Atlas liegt bei 18,5 % des Portfolios; das Limit der anlegenden Person liegt bei 20 %',
+  'rl.a1': 'Vor einem Monat lag Atlas bei 16 %; das Limit liegt bei 20 %',
+  'rl.a2': 'Nach der KI-Idee läge Atlas bei 15,5 %',
+  'rl.a3': 'Die fehlerhafte Idee bringt North auf 7,5 %, über sein eigenes Limit von 5 %',
+  'r.a': 'Zwölf Aufgaben: Sechs KI-Ideen bleiben im Limit, sechs überschreiten es'
 }
 
 export const landingMetaDE = {
   title: 'TradeDraft — eine KI-Zweitmeinung für Anleger',
   description: 'TradeDraft ist ein Konzeptfall: ein mobiler Prototyp für Selbstanleger und ein Forschungsplan dazu, wann ein KI-Vorschlag hilft, Risiken zu erkennen, und wann Menschen sich zu sehr darauf verlassen.'
-}
-
-export type HintKey = 'ai-first' | 'own-first'
-export const heroTips: Record<Lang, Record<HintKey, string>> = {
-  en: {'ai-first': 'Tap the yellow banner, then “See options”.', 'own-first': 'Tap the yellow banner, then “See options”. You decide before the AI idea appears.'},
-  de: {'ai-first': 'Tippen Sie auf das gelbe Banner, dann auf „Optionen ansehen“.', 'own-first': 'Tippen Sie auf das gelbe Banner, dann auf „Optionen ansehen“. Sie entscheiden, bevor die KI-Idee erscheint.'}
 }

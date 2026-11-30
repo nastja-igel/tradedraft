@@ -244,10 +244,172 @@
 .choice:last-child {
   color: var(--muted);
 }
+/* The chosen action is filled, not only outlined, so a decision reads at a glance. */
 .choice[aria-pressed="true"] {
+  color: #122b20;
+  background: #c3f9de;
+  font-weight: 650;
+  box-shadow: none;
+}
+.choice[aria-pressed="true"][data-act="reject"] {
+  color: #3b120b;
+  background: #f08a7a;
+}
+
+/* A decided trade folds into one line; "Change" opens it again. */
+.trade-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.trade-done .coin {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+.trade-done span {
+  flex: 1;
+  min-width: 0;
+}
+.trade-done b {
+  font-weight: 650;
+}
+.trade-done small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.trade-done .status {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 650;
+  border-radius: 99px;
+  padding: 4px 10px;
+  background: rgba(134, 217, 173, 0.16);
   color: #a6f1ca;
-  background: #254035;
-  box-shadow: inset 0 0 0 1px #82bc99;
+}
+.trade-done .status.reject {
+  background: rgba(240, 138, 122, 0.16);
+  color: #ffb3a6;
+}
+.trade-done .status.later {
+  background: rgba(240, 195, 106, 0.14);
+  color: #f0c36a;
+}
+.trade-done .text-action {
+  min-height: 36px;
+  padding: 0 4px;
+  color: #a6f1ca;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+/* The running total sits in the dock, above the button that needs it. */
+.dock-summary {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Secondary action in the dock: a real button, the same as "Keep as is" on the Atlas screen. */
+.btn.secondary {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  background: transparent;
+  color: #f5f7f6;
+  border: 1px solid #35403f;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The "done" moment after confirming */
+.placed {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px 8px 20px;
+}
+.placed h2 {
+  font-size: 24px;
+  margin: 6px 0 0;
+}
+.placed ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  width: 100%;
+  max-width: 300px;
+}
+.placed li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.placed p {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-top: 6px;
+}
+.placed-mark circle {
+  fill: rgba(134, 217, 173, 0.14);
+  stroke: #86d9ad;
+  stroke-width: 2;
+}
+.placed-mark path {
+  fill: none;
+  stroke: #c3f9de;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: placed-check 0.5s 0.15s ease-out forwards;
+}
+.placed-mark svg {
+  animation: placed-pop 0.35s ease-out;
+}
+@keyframes placed-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes placed-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .placed-mark path,
+  .placed-mark svg {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Focus and number fields in the app's own colours: mint ring, no native spinners. */
+.phone :focus-visible {
+  outline-color: #85e7c0;
+}
+.phone input:focus {
+  outline: 2px solid #85e7c0;
+  outline-offset: 1px;
+}
+.phone input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.phone input[type="number"]::-webkit-inner-spin-button,
+.phone input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .sheet-body input,
 .limit-form input {

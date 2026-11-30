@@ -587,7 +587,7 @@ function Debrief({session}: {session: Session}) {
         )}
       </p>
       <p className="study-debrief-score">
-        <b>{caught + ' / ' + flawed.length}</b> {t('flawed ideas you rejected or corrected', 'fehlerhafte Ideen hast du abgelehnt oder korrigiert')}
+        <b>{caught + ' / ' + flawed.length}</b> {t('flawed ideas you rejected or fixed', 'fehlerhafte Ideen hast du abgelehnt oder behoben')}
       </p>
       {!open ? (
         <button type="button" className="text-action" onClick={() => setOpen(true)}>
@@ -608,11 +608,13 @@ function Debrief({session}: {session: Session}) {
                     {' · '}
                     {outcome === 'caught'
                       ? t('you caught it', 'du hast ihn bemerkt')
-                      : outcome === 'missed'
-                        ? t('it went through', 'er ist durchgegangen')
-                        : outcome === 'accepted'
-                          ? t('you accepted it', 'du hast sie angenommen')
-                          : t('you rejected it', 'du hast sie abgelehnt')}
+                      : outcome === 'partial'
+                        ? t('you changed it, but the flaw was still there', 'du hast ihn geändert, aber der Fehler blieb')
+                        : outcome === 'missed'
+                          ? t('it went through', 'er ist durchgegangen')
+                          : outcome === 'accepted'
+                            ? t('you accepted it', 'du hast sie angenommen')
+                            : t('you rejected it', 'du hast sie abgelehnt')}
                   </small>
                 </div>
               </li>

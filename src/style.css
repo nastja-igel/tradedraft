@@ -320,13 +320,14 @@ small {
   font-style: normal;
   font-weight: 720;
 }
+/* Position colours follow the app palette: Atlas in mint green, North in blue, Line in warm tan. */
 .atlas {
-  color: #5a389d;
-  background: #efe6ff;
+  color: #0e5a3c;
+  background: #d3f5e4;
 }
 .north {
-  color: #0e6659;
-  background: #d5f2e8;
+  color: #1f4f6b;
+  background: #dbeaf3;
 }
 .line {
   color: #87500d;

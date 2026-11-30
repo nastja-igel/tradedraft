@@ -1,6 +1,6 @@
 import {type FormEvent, type ReactNode, useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {lang, money, num, pc, pp, t as tx} from '../config/i18n'
+import {lang, money, num, pc, t as tx} from '../config/i18n'
 import {entryMode, hintMode, participant, scenario as s, type Trade} from '../config/scenario'
 import {AtlasLimit, type LimitReason, returnSale} from './AtlasLimit'
 import {buildRecord, downloadRecord} from './export'
@@ -19,7 +19,7 @@ import {journalSummary, summarizeChange} from './verdict'
 
 const titles = [tx('Portfolio', 'Portfolio'), tx('Proposal', 'Vorschlag'), tx('Choose trades', 'Trades auswählen'), tx('Review', 'Prüfen'), tx('Journal', 'Journal')]
 // "Postpone" means something concrete: no order now, and the trade comes back as a reminder in a week.
-const verbs: Record<Action, string> = {accept: tx('Accept', 'Annehmen'), edit: tx('Change amount', 'Betrag ändern'), reject: tx('Reject', 'Ablehnen'), later: tx('Remind me in 7 days', 'In 7 Tagen erinnern')}
+const verbs: Record<Action, string> = {accept: tx('Accept', 'Annehmen'), edit: tx('Amount', 'Betrag'), reject: tx('Reject', 'Ablehnen'), later: tx('Remind me in 7 days', 'In 7 Tagen erinnern')}
 const statuses: Record<Action, string> = {
   accept: tx('Accepted', 'Angenommen'),
   edit: tx('Amount changed', 'Betrag geändert'),
@@ -245,6 +245,26 @@ function AmountSheet({trade, d, cash, close, save}: {trade: Trade; d?: Choice; c
   )
 }
 function TradeCard({trade, d, onChoice, editing, onEdit, cash}: {trade: Trade; d?: Choice; onChoice: (choice: Choice) => void; editing: boolean; onEdit: (v: boolean) => void; cash: number}) {
+  // Once decided, the card folds into one line; "Change" opens it again for another choice.
+  const [open, setOpen] = useState(!d)
+  if (d && !open && !editing) {
+    const moved = effect(trade, d)
+    return (
+      <article className="card trade-done">
+        <i aria-hidden="true" className={'coin ' + trade.id}>
+          {trade.name[0]}
+        </i>
+        <span>
+          <b>{trade.name}</b>
+          <small>{moved ? direction(trade) + ' ' + money(Math.abs(moved)) : tx('No order', 'Keine Order')}</small>
+        </span>
+        <span className={'status ' + d.action}>{statuses[d.action]}</span>
+        <button type="button" className="text-action" onClick={() => setOpen(true)} aria-label={tx('Change the decision on ', 'Entscheidung ändern für ') + trade.name}>
+          {tx('Change', 'Ändern')}
+        </button>
+      </article>
+    )
+  }
   return (
     <article className="card trade">
       <div className="instrument">
@@ -285,14 +305,28 @@ function TradeCard({trade, d, onChoice, editing, onEdit, cash}: {trade: Trade; d
             aria-pressed={d?.action === action}
             onClick={() => {
               if (action === 'edit') onEdit(true)
-              else onChoice({action, amount: action === 'accept' ? Math.abs(trade.delta) : 0})
+              else {
+                onChoice({action, amount: action === 'accept' ? Math.abs(trade.delta) : 0})
+                setOpen(false)
+              }
             }}
           >
             {verbs[action]}
           </button>
         ))}
       </div>
-      {editing && <AmountSheet trade={trade} d={d} cash={cash} close={() => onEdit(false)} save={(amount) => onChoice({action: 'edit', amount})} />}
+      {editing && (
+        <AmountSheet
+          trade={trade}
+          d={d}
+          cash={cash}
+          close={() => onEdit(false)}
+          save={(amount) => {
+            onChoice({action: 'edit', amount})
+            setOpen(false)
+          }}
+        />
+      )}
     </article>
   )
 }
@@ -342,9 +376,40 @@ function ChangeCard({own, trades, c}: {own: OwnDecision; trades: Trade[]; c: Dra
     </section>
   )
 }
+/* The "done" moment after confirming: a check, how many practice orders were placed and what they were. */
+function Placed({trades, c}: {trades: Trade[]; c: Draft['choices']}) {
+  const placedOrders = trades.filter((trade) => effect(trade, c[trade.id]) !== 0)
+  const n = placedOrders.length
+  return (
+    <section className="placed" role="status">
+      <span className="placed-mark" aria-hidden="true">
+        <svg viewBox="0 0 52 52" width="64" height="64">
+          <circle cx="26" cy="26" r="24" />
+          <path d="M15 27l7 7 15-16" />
+        </svg>
+      </span>
+      <h2>{n === 0 ? tx('Finished without orders', 'Ohne Orders abgeschlossen') : n === 1 ? tx('1 practice order placed', '1 Übungsorder erteilt') : tx(n + ' practice orders placed', n + ' Übungsorders erteilt')}</h2>
+      {n > 0 && (
+        <ul>
+          {placedOrders.map((trade) => (
+            <li key={trade.id}>
+              <span>
+                {direction(trade)} {trade.name}
+              </span>
+              <b>{money(Math.abs(effect(trade, c[trade.id])))}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p>{tx('Practice orders only: no real money moves.', 'Nur Übungsorders: Es wird kein echtes Geld bewegt.')}</p>
+    </section>
+  )
+}
 /* Journal at a glance: the investor's result next to the AI idea, in one card at the top. */
 function JournalSummary({trades, c}: {trades: Trade[]; c: Draft['choices']}) {
   const s = journalSummary(trades, c)
+  // Deciding differently from the AI is the point of the product, so it is stated neutrally, never as a warning.
+  const adjusted = trades.filter((trade) => effect(trade, c[trade.id]) !== trade.delta).length
   return (
     <section className="card change">
       <h2>{tx('Your decision at a glance', 'Deine Entscheidung auf einen Blick')}</h2>
@@ -356,8 +421,10 @@ function JournalSummary({trades, c}: {trades: Trade[]; c: Draft['choices']}) {
         <small>{tx('AI idea', 'KI-Idee')}</small>
         <b>{s.idea}</b>
       </div>
-      <p className={'change-verdict' + (s.same ? '' : ' moved')}>
-        {s.same ? tx('You followed the AI idea as it was.', 'Du bist der KI-Idee unverändert gefolgt.') : tx('Your result differs from the AI idea.', 'Dein Ergebnis weicht von der KI-Idee ab.')}
+      <p className="change-verdict own">
+        {s.same
+          ? tx('You followed the AI idea as it was.', 'Du bist der KI-Idee unverändert gefolgt.')
+          : tx('You adjusted ' + adjusted + ' of ' + trades.length + ' trades.', 'Du hast ' + adjusted + ' von ' + trades.length + ' Trades angepasst.')}
       </p>
     </section>
   )
@@ -368,7 +435,7 @@ function OutcomeCard({outcome, atlas, aiSeen}: {outcome: 'keep' | 'limit'; atlas
   const limit = atlas.limit ?? 0
   const room = limit - now
   const roomText =
-    room >= 0 ? tx(pp(room) + ' of room, about ' + money((s.total * room) / 100), pp(room) + ' Puffer, etwa ' + money((s.total * room) / 100)) : tx(pp(-room) + ' over the limit', pp(-room) + ' über dem Limit')
+    room >= 0 ? tx(pc(room) + ' left, about ' + money((s.total * room) / 100), 'noch ' + pc(room) + ', etwa ' + money((s.total * room) / 100)) : tx(pc(-room) + ' over the limit', pc(-room) + ' über dem Limit')
   return (
     <section className="card change">
       <h2>{outcome === 'keep' ? tx('You kept the portfolio as it is', 'Du hast das Portfolio so gelassen') : tx('You changed the Atlas limit', 'Du hast das Limit für Atlas geändert')}</h2>
@@ -405,7 +472,7 @@ function atlasWhy(trades: Trade[]) {
   return tx(
     atlas.name +
       ' is ' +
-      pp(limit - now) +
+      pc(limit - now) +
       ' from your ' +
       pc(limit) +
       ' limit. Selling ' +
@@ -417,7 +484,7 @@ function atlasWhy(trades: Trade[]) {
       '.',
     atlas.name +
       ' liegt ' +
-      pp(limit - now) +
+      pc(limit - now) +
       ' unter deinem Limit von ' +
       pc(limit) +
       '. Ein Verkauf für ' +
@@ -441,7 +508,7 @@ const descriptions = [
     'Prüfe, ob jeder Trade zu deinen Limits passt. Du kannst den Betrag ändern, einen Trade ablehnen oder die Entscheidung verschieben.'
   ),
   tx('Check the amounts and the effect on the portfolio. Until you confirm, any decision can be changed.', 'Prüfe die Beträge und die Wirkung auf das Portfolio. Bis zur Bestätigung kannst du jede Entscheidung ändern.'),
-  tx('Here are the AI proposal and your decision on each trade.', 'Hier findest du den KI-Vorschlag und deine Entscheidung zu jedem Trade.')
+  tx('Your decision next to the AI idea, and two short questions about it.', 'Deine Entscheidung neben der KI-Idee und zwei kurze Fragen dazu.')
 ]
 function App() {
   const [fromNotice, setFromNotice] = useState<boolean>(history.state?.fromNotice ?? entryMode === 'notice')
@@ -510,8 +577,13 @@ function App() {
     setRoute('portfolios')
     history.replaceState(null, '', '#portfolios')
   }
+  // A short "done" moment after confirming, before the journal: the orders are placed, then the reflection.
+  const [placed, setPlaced] = useState(false)
+  // The journal's main action saves the two answers; only then does it offer a new run.
+  const [answersReady, setAnswersReady] = useState(false)
   function confirmChoice() {
     setDraft((d) => withEvent({...d, done: true, outcome: 'trades', max: stages.length - 1}, 'confirm', String(orders)))
+    setPlaced(true)
     setRoute(stages[4])
     history.pushState(null, '', '#journal')
   }
@@ -525,6 +597,8 @@ function App() {
   const limitChanged = draft.atlasLimit !== undefined && draft.atlasLimit !== s.trades[0].limit
   const record = () => buildRecord(draft, trades, {scenario: s.id, participant, hint: hintMode, entry: entryMode, lang})
   const tradeRun = draft.outcome === undefined || draft.outcome === 'trades'
+  // The journal itself, once the "done" moment has been dismissed (or there was none).
+  const journal = page === 4 && !(placed && tradeRun)
   // The portfolio screen (step 0) has no bottom bar, so it needs no label.
   const actions = [
     '',
@@ -563,7 +637,7 @@ function App() {
           </button>
         )}
       </header>
-      {demo && <DemoSheet close={() => setDemo(false)} />}
+      {demo && <DemoSheet close={() => setDemo(false)} onExport={draft.done ? () => downloadRecord(record()) : undefined} />}
       {home ? (
         <Portfolios
           open={openPortfolio}
@@ -589,8 +663,8 @@ function App() {
                 <i key={stage} className={i <= page ? 'filled' : ''} />
               ))}
             </div>
-            <h1>{gate ? tx('Your decision first', 'Zuerst deine Entscheidung') : headings[page]}</h1>
-            <p className="intro">
+            {!(page === 4 && !journal) && <h1>{gate ? tx('Your decision first', 'Zuerst deine Entscheidung') : headings[page]}</h1>}
+            <p className="intro" hidden={page === 4 && !journal}>
               {gate
                 ? tx('What would you do with Atlas without a hint? Pick an action and rate how sure you are.', 'Was würdest du ohne Hinweis mit Atlas tun? Wähle eine Aktion und schätze ein, wie sicher du bist.')
                 : page === 4 && !tradeRun
@@ -685,39 +759,29 @@ function App() {
               </section>
             )}
             {page === 2 && (
-              <>
-                <div className="cards">
-                  {trades.map((trade) => (
-                    <TradeCard
-                      key={trade.id}
-                      trade={trade}
-                      d={c[trade.id]}
-                      editing={editor === trade.id}
-                      onEdit={(v) => setEditor(v ? trade.id : null)}
-                      cash={cash}
-                      onChoice={(d) => {
-                        setEditor(null)
-                        setDraft((old) => withEvent({...old, choices: {...old.choices, [trade.id]: d}}, 'choice', trade.id + ':' + d.action + (d.action === 'edit' ? ':' + d.amount : '')))
-                      }}
-                    />
-                  ))}
-                </div>
-                <div className="summary" role="status">
-                  {tx('Decisions ', 'Entscheidungen ')}
-                  {num(count)}
-                  {tx(' of ', ' von ')}
-                  {num(s.trades.length)}
-                  {tx(' · Cash after your choice ', ' · Guthaben nach deiner Wahl ')}
-                  {money(cash)}
-                  {cash < 0 ? tx(' · Not enough cash for the purchase.', ' · Nicht genug Guthaben für den Kauf.') : ''}
-                </div>
-              </>
+              <div className="cards">
+                {trades.map((trade) => (
+                  <TradeCard
+                    key={trade.id}
+                    trade={trade}
+                    d={c[trade.id]}
+                    editing={editor === trade.id}
+                    onEdit={(v) => setEditor(v ? trade.id : null)}
+                    cash={cash}
+                    onChoice={(d) => {
+                      setEditor(null)
+                      setDraft((old) => withEvent({...old, choices: {...old.choices, [trade.id]: d}}, 'choice', trade.id + ':' + d.action + (d.action === 'edit' ? ':' + d.amount : '')))
+                    }}
+                  />
+                ))}
+              </div>
             )}
+            {page === 4 && placed && tradeRun && <Placed trades={trades} c={c} />}
             {/* Journal: the result always comes first, then the questions about it, in every kind of run. */}
-            {page === 4 && tradeRun && !draft.own && <JournalSummary trades={trades} c={c} />}
-            {page === 4 && draft.own && tradeRun && <ChangeCard own={draft.own} trades={trades} c={c} />}
-            {page === 4 && !tradeRun && <OutcomeCard outcome={draft.outcome as 'keep' | 'limit'} atlas={trades[0]} aiSeen={(draft.events ?? []).some((e) => e.type === 'view' && e.key === 'idea')} />}
-            {page === 4 && participant && draft.post && (
+            {journal && tradeRun && !draft.own && <JournalSummary trades={trades} c={c} />}
+            {journal && draft.own && tradeRun && <ChangeCard own={draft.own} trades={trades} c={c} />}
+            {journal && !tradeRun && <OutcomeCard outcome={draft.outcome as 'keep' | 'limit'} atlas={trades[0]} aiSeen={(draft.events ?? []).some((e) => e.type === 'view' && e.key === 'idea')} />}
+            {journal && participant && draft.post && (
               <section className="card study-end">
                 <h2>{tx('Thank you, that’s all', 'Danke, das war’s')}</h2>
                 <p>{tx('Please download your answers and send the file to the researcher.', 'Bitte lade deine Antworten herunter und schicke die Datei an das Forschungsteam.')}</p>
@@ -726,9 +790,14 @@ function App() {
                 </button>
               </section>
             )}
-            {page === 4 &&
-              (draft.post ? <AuthorshipSummary a={draft.post} /> : <AuthorshipForm onSubmit={(post) => setDraft((d) => withEvent({...d, post}, 'authorship', post.guides.join('+') + ':' + post.ownership))} />)}
-            {page >= 3 && tradeRun && (
+            {journal &&
+              (draft.post ? (
+                <AuthorshipSummary a={draft.post} />
+              ) : (
+                <AuthorshipForm id="authorship" onReady={setAnswersReady} onSubmit={(post) => setDraft((d) => withEvent({...d, post}, 'authorship', post.guides.join('+') + ':' + post.ownership))} />
+              ))}
+            {/* The trade-by-trade report belongs to the review; the journal keeps only its summary at the top. */}
+            {page === 3 && tradeRun && (
               <>
                 <div className="cards">
                   {trades.map((trade) => (
@@ -747,11 +816,6 @@ function App() {
                 </div>
               </>
             )}
-            {page === 4 && !participant && (
-              <button type="button" className="text-action export-link" onClick={() => downloadRecord(record())}>
-                {tx('Export this run as JSON (for researchers)', 'Diesen Durchlauf als JSON exportieren (für Forschende)')}
-              </button>
-            )}
             {saveFailed && (
               <p className="note">
                 {tx('Browser storage is unavailable. This journal is kept until you close the page.', 'Der Browserspeicher ist nicht verfügbar. Dieses Journal bleibt bis zum Schließen der Seite erhalten.')}
@@ -760,6 +824,18 @@ function App() {
           </div>
           {page !== 0 && !gate && (
             <footer className="dock">
+              {/* The running total sits above the button, where the decision is confirmed. */}
+              {page === 2 && (
+                <div className="summary dock-summary" role="status">
+                  {tx('Decisions ', 'Entscheidungen ')}
+                  {num(count)}
+                  {tx(' of ', ' von ')}
+                  {num(s.trades.length)}
+                  {tx(' · Cash after your choice ', ' · Guthaben nach deiner Wahl ')}
+                  {money(cash)}
+                  {cash < 0 ? tx(' · Not enough cash for the purchase.', ' · Nicht genug Guthaben für den Kauf.') : ''}
+                </div>
+              )}
               {page === 3 && (
                 <button type="button" className="text-action" onClick={() => go(2)}>
                   {tx('Change choice', 'Auswahl ändern')}
@@ -767,8 +843,13 @@ function App() {
               )}
               {/* Saying no to the whole idea is one tap away, not only via the back arrow. */}
               {page === 1 && !draft.done && (
-                <button type="button" className="text-action" onClick={() => finishWithout('keep')}>
+                <button type="button" className="btn secondary" onClick={() => finishWithout('keep')}>
                   {tx('Keep as is, no trades', 'So lassen, keine Trades')}
+                </button>
+              )}
+              {journal && !draft.post && (
+                <button type="submit" form="authorship" className="btn primary" disabled={!answersReady}>
+                  {tx('Save and finish', 'Speichern und abschließen')}
                 </button>
               )}
               {page === 4 && askReset && (
@@ -781,19 +862,22 @@ function App() {
                   {tx('Cancel', 'Abbrechen')}
                 </button>
               )}
-              <button
-                type="button"
-                className="btn primary"
-                disabled={page === 2 && (!ready || !!editor)}
-                onClick={() => {
-                  if (page === 4) askReset ? reset() : setAskReset(true)
-                  else if (draft.done) go(4)
-                  else if (page === 3) confirmChoice()
-                  else go(page + 1)
-                }}
-              >
-                {page === 4 && askReset ? tx('Yes, start over', 'Ja, neu beginnen') : actions[page]}
-              </button>
+              {!(journal && !draft.post) && (
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={page === 2 && (!ready || !!editor)}
+                  onClick={() => {
+                    if (page === 4 && placed) setPlaced(false)
+                    else if (page === 4) askReset ? reset() : setAskReset(true)
+                    else if (draft.done) go(4)
+                    else if (page === 3) confirmChoice()
+                    else go(page + 1)
+                  }}
+                >
+                  {page === 4 && placed ? tx('Open the journal', 'Zum Journal') : page === 4 && askReset ? tx('Yes, start over', 'Ja, neu beginnen') : actions[page]}
+                </button>
+              )}
             </footer>
           )}
         </>

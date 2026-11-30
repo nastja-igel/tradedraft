@@ -417,6 +417,10 @@
   background: rgba(240, 138, 122, 0.14);
   color: #f08a7a;
 }
+.pill.partial {
+  background: rgba(240, 195, 106, 0.13);
+  color: #f0c36a;
+}
 .pill.running {
   background: rgba(240, 195, 106, 0.13);
   color: #f0c36a;
@@ -770,6 +774,9 @@
 }
 .study-debrief-list li.missed {
   border-left-color: #f08a7a;
+}
+.study-debrief-list li.partial {
+  border-left-color: #f0c36a;
 }
 .study-debrief-list span {
   font-weight: 700;

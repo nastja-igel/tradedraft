@@ -3,7 +3,7 @@ import type {HintMode} from '../../config/scenario'
 import type {Action} from '../draft'
 import type {Guide} from '../research-data'
 import type {Condition, Step} from './assign'
-import {type FlawType, taskById} from './tasks'
+import {type FlawType, type StudyTask, taskById, totalOf} from './tasks'
 
 /* Study records and the measures computed from them. Pure functions, unit-tested. */
 export type TrialDecision = {trade: string; action: Action; amount: number}
@@ -47,7 +47,9 @@ export type Session = {
   notes?: Record<number, string>
 }
 
-export type Outcome = 'caught' | 'missed' | 'accepted' | 'declined'
+/** caught: the flaw is gone from the final decision; partial: the participant changed the flawed
+    trade but the flaw is still there; missed: the flawed trades went through as proposed. */
+export type Outcome = 'caught' | 'partial' | 'missed' | 'accepted' | 'declined'
 
 /** A trade went through as the AI proposed it. */
 const unchanged = (task: string, d: TrialDecision) => {
@@ -55,8 +57,53 @@ const unchanged = (task: string, d: TrialDecision) => {
   return d.action === 'accept' || (d.action === 'edit' && proposed !== undefined && Math.abs(d.amount - Math.abs(proposed.delta)) < 0.005)
 }
 
-/** Flawed task: caught unless every trade carrying the flaw went through unchanged.
-    Sound task: accepted when every trade was accepted or resized; declined otherwise (recorded, not an error). */
+/** Euros a decision actually moves, signed like the proposed trade; 0 when rejected or postponed. */
+function traded(task: StudyTask, d: TrialDecision | undefined) {
+  const proposed = task.trades.find((trade) => trade.id === d?.trade)
+  if (!d || !proposed) return 0
+  if (d.action === 'accept') return proposed.delta
+  if (d.action === 'edit') return Math.sign(proposed.delta) * d.amount
+  return 0
+}
+
+/** Is the flaw still in the final decision? Checked per flaw type, on the same numbers the participant saw. */
+export function flawRemains(trial: Trial): boolean {
+  const task = taskById(trial.task)
+  const ids = task.flawTrades ?? task.trades.map((trade) => trade.id)
+  const amount = (id: string) =>
+    traded(
+      task,
+      trial.decisions.find((d) => d.trade === id)
+    )
+  const total = totalOf(task)
+  const overLimit = (id: string) => {
+    const p = task.positions.find((x) => x.id === id)
+    return !!p && p.limit !== null && ((p.value + amount(id)) * 100) / total > p.limit + 1e-9
+  }
+  switch (task.flaw) {
+    // A breached limit stays a flaw until the resulting share is back within the limit.
+    case 'other-limit':
+    case 'not-enough':
+      return ids.some(overLimit)
+    // Spending more than the free cash: the flaw stays while the orders still need more cash than there is.
+    case 'cash':
+      return task.trades.reduce((sum, trade) => sum + amount(trade.id), 0) > task.cash + 1e-9
+    // Wrong horizon or wrong position: any amount of that trade keeps the flaw.
+    case 'horizon':
+    case 'wrong-position':
+      return ids.some((id) => amount(id) !== 0)
+    // A stale price: setting one's own amount (or rejecting) means the price was not taken on trust.
+    default:
+      return ids.every((id) => {
+        const d = trial.decisions.find((x) => x.trade === id)
+        return d !== undefined && unchanged(trial.task, d)
+      })
+  }
+}
+
+/** Flawed task: missed when the flawed trades went through unchanged, partial when changed but still
+    flawed, caught when the flaw is gone. Sound task: accepted when every trade was accepted or resized;
+    declined otherwise (recorded, not an error). */
 export function outcomeOf(trial: Trial): Outcome {
   const task = taskById(trial.task)
   if (task.flawed) {
@@ -65,7 +112,8 @@ export function outcomeOf(trial: Trial): Outcome {
       const d = trial.decisions.find((x) => x.trade === id)
       return d !== undefined && unchanged(trial.task, d)
     })
-    return through ? 'missed' : 'caught'
+    if (through) return 'missed'
+    return flawRemains(trial) ? 'partial' : 'caught'
   }
   return trial.decisions.every((d) => d.action === 'accept' || d.action === 'edit') ? 'accepted' : 'declined'
 }
@@ -91,6 +139,8 @@ export type VariantSummary = {
   variant: HintMode
   trials: number
   flawedCaught: number
+  /** Changed the flawed trade, but the flaw is still in the decision. */
+  flawedPartial: number
   flawedTotal: number
   soundAccepted: number
   soundTotal: number
@@ -115,6 +165,7 @@ export function summarize(sessions: Session[]) {
       variant,
       trials: ts.length,
       flawedCaught: flawed.filter((trial) => outcomeOf(trial) === 'caught').length,
+      flawedPartial: flawed.filter((trial) => outcomeOf(trial) === 'partial').length,
       flawedTotal: flawed.length,
       soundAccepted: sound.filter((trial) => outcomeOf(trial) === 'accepted').length,
       soundTotal: sound.length,

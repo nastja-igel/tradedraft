@@ -1,0 +1,667 @@
+/* Story landing. The prototype's own palette: graphite green, mint for actions and the AI,
+   amber for the investor's limit, coral for anything over a limit.
+   One device carries the page: a 0–25% ruler with a single number placed where it belongs. */
+:root {
+  --paper: #101517;
+  --surface: #1c2426;
+  --line: #303a3c;
+  --ink: #f5f7f6;
+  --soft: #cfd8d6;
+  --mut: #a8b4b5;
+  --mint: #c3f9de;
+  --mint2: #85e7c0;
+  --atlas: #8fdcb8;
+  --limit: #f0c36a;
+  --coral: #f08a7a;
+  --pad: clamp(20px, 5vw, 64px);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body {
+  margin: 0;
+  font:
+    17px / 1.6 "Hanken Grotesk",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: radial-gradient(ellipse 90% 60% at 75% 0%, #2f403b 0%, transparent 60%), linear-gradient(175deg, #182421 0%, var(--paper) 30%);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--mint2);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  background: var(--mint);
+  color: #122b20;
+  padding: 8px 14px;
+  border-radius: 8px;
+  z-index: 20;
+}
+.skip:focus {
+  left: 8px;
+}
+.display {
+  font-family: Anybody, "Hanken Grotesk", sans-serif;
+  font-weight: 850;
+  font-stretch: 64%;
+  letter-spacing: -0.005em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+/* ---------- header ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px var(--pad);
+  background: rgba(16, 21, 23, 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(48, 58, 60, 0.6);
+  font-size: 15px;
+}
+.logo {
+  font:
+    800 19px Anybody,
+    sans-serif;
+  font-stretch: 120%;
+  text-decoration: none;
+  margin-right: auto;
+}
+.nav nav {
+  display: flex;
+  gap: 22px;
+}
+.nav nav a {
+  text-decoration: none;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.nav nav a:hover {
+  color: var(--ink);
+}
+.lang {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 2px;
+}
+.lang button {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font:
+    600 13px "Hanken Grotesk",
+    sans-serif;
+  padding: 5px 10px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.lang button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.pill {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--mint);
+  color: #122b20;
+  border-radius: 99px;
+  padding: 8px 15px;
+  white-space: nowrap;
+}
+
+/* ---------- chapters ---------- */
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.chapter {
+  padding: 72px var(--pad) 84px;
+  border-top: 1px solid var(--line);
+}
+.chapter.hero {
+  border-top: 0;
+  padding-top: 36px;
+}
+h1.display {
+  font-size: clamp(44px, 7.4vw, 92px);
+  margin: 0 0 22px;
+  max-width: 900px;
+}
+h2.display {
+  font-size: clamp(36px, 5vw, 58px);
+  margin: 0 0 18px;
+  max-width: 760px;
+}
+.chapter p {
+  margin: 0 0 16px;
+  color: var(--soft);
+  max-width: 60ch;
+}
+.lede {
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.55;
+  max-width: 46ch !important;
+}
+.lead {
+  font-size: 18px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin: 26px 0 0;
+}
+.go {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--mint);
+  border-bottom: 2px solid var(--mint);
+  padding-bottom: 2px;
+}
+.go:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.who {
+  margin-top: 40px !important;
+  font-size: 15px;
+}
+.who a {
+  color: var(--mint);
+}
+.status {
+  font-size: 14px;
+  color: var(--mut) !important;
+  border-left: 3px solid var(--limit);
+  padding-left: 12px;
+}
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+/* The problem chapter has no ruler: it states why the numbers below matter. */
+.chapter.why h2.display {
+  margin-top: 6px;
+}
+.callout {
+  color: var(--ink) !important;
+  font-size: 19px;
+  border-left: 3px solid var(--mint2);
+  padding-left: 14px;
+}
+.refs {
+  font-size: 14px;
+  color: var(--mut) !important;
+}
+.refs a {
+  color: var(--soft);
+}
+
+/* ---------- the ruler: 0–25% with one number where it belongs ---------- */
+.ruler {
+  position: relative;
+  height: clamp(110px, 13vw, 158px);
+  margin: 0 0 34px;
+}
+.ruler .axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 2px;
+  background: #4a5856;
+}
+/* Every ruler shows its two ends, so each chapter reads on the same 0–25% scale. */
+.ruler::before,
+.ruler::after {
+  content: "";
+  position: absolute;
+  bottom: 22px;
+  width: 2px;
+  height: 18px;
+  background: #4a5856;
+}
+.ruler::before {
+  left: 0;
+}
+.ruler::after {
+  right: 0;
+}
+.ruler .tick {
+  position: absolute;
+  left: var(--at);
+  bottom: 22px;
+  width: 2px;
+  height: 18px;
+  background: var(--mut);
+}
+.ruler .lab {
+  position: absolute;
+  left: var(--at);
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.ruler .lab.start {
+  transform: none;
+}
+.ruler .lab.end {
+  transform: translateX(-100%);
+}
+.ruler .limit {
+  position: absolute;
+  left: var(--at);
+  top: 0;
+  bottom: 22px;
+  width: 3px;
+  background: var(--limit);
+}
+.ruler .limlab {
+  position: absolute;
+  left: var(--at);
+  top: 0;
+  transform: translateX(10px);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--limit);
+  white-space: nowrap;
+}
+.ruler .limit.coral {
+  background: var(--coral);
+}
+.ruler .limlab.coral {
+  color: var(--coral);
+}
+/* The number ends at its tick; one placed past a limit starts at it instead, so the line never cuts it. */
+.ruler .num {
+  position: absolute;
+  left: var(--at);
+  bottom: 36px;
+  transform: translateX(calc(-100% - 12px));
+  font-family: Anybody, sans-serif;
+  font-weight: 850;
+  font-stretch: 130%;
+  font-size: clamp(48px, 8.4vw, 104px);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ruler .num.after {
+  transform: translateX(12px);
+}
+.num.mint {
+  color: var(--mint);
+}
+.num.soft {
+  color: var(--soft);
+}
+.num.coral {
+  color: var(--coral);
+}
+
+/* ---------- screen illustrations (static, drawn in the app's own style) ---------- */
+.screen {
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  font-size: 14px;
+}
+.warn {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #302c21;
+  border-radius: 14px;
+  padding: 11px 13px;
+  line-height: 1.35;
+}
+.warn i {
+  flex: none;
+  font-style: normal;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--limit);
+  color: #342914;
+  font-weight: 700;
+}
+.warn span span {
+  color: var(--mut);
+  font-size: 13px;
+}
+.gauge {
+  position: relative;
+  height: 10px;
+  border-radius: 9px;
+  background: #2a3634;
+  margin: 18px 0 10px;
+}
+.gauge .fill {
+  position: absolute;
+  inset: 0 26% 0 0;
+  border-radius: 9px;
+  background: var(--atlas);
+}
+.gauge .old {
+  position: absolute;
+  left: 64%;
+  top: 1px;
+  bottom: 1px;
+  width: 2px;
+  background: var(--paper);
+}
+.gauge .lim {
+  position: absolute;
+  left: 80%;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--limit);
+}
+.row,
+.trade {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.screen > :last-child {
+  border-bottom: 0;
+}
+.btns {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btns span {
+  text-align: center;
+  border: 1px solid #37473f;
+  border-radius: 99px;
+  padding: 9px;
+  font-weight: 600;
+}
+.btns span.main {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #122b20;
+}
+.cap {
+  margin: 0 0 4px !important;
+  font-size: 13px;
+  color: var(--mut) !important;
+}
+.choice {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.choice span {
+  border: 1.5px solid #37473f;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.choice span.on {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #122b20;
+}
+.choice span.on.no {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #3b120b;
+}
+.note.coral {
+  margin: 12px 0 0 !important;
+  color: var(--coral) !important;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+/* ---------- six variants: a quiet two-column list ---------- */
+.variants,
+.decisions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(28px, 5vw, 64px);
+  margin-top: 34px;
+}
+.variants > div,
+.decisions article {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 24px;
+}
+.variants h3,
+.decisions h3 {
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+.variants p {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.variants a {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mint);
+  text-decoration: none;
+}
+.decisions p {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.decisions .instead {
+  font-size: 14px;
+  color: var(--mut) !important;
+  margin: 0;
+}
+
+/* ---------- research: twelve tasks on the same ruler ---------- */
+.tasks {
+  margin: 38px 0 30px;
+}
+.tasks .track {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding: 6px 0;
+}
+.tasks .track i {
+  display: block;
+  height: 16px;
+  width: var(--w);
+  border-radius: 0 6px 6px 0;
+  background: #2f3c3a;
+}
+.tasks .track i.flaw {
+  background: var(--coral);
+}
+.tasks .limit {
+  position: absolute;
+  left: var(--at);
+  top: -10px;
+  bottom: -10px;
+  width: 3px;
+  background: var(--limit);
+  z-index: 1;
+}
+.ruler.mini {
+  height: 52px;
+  margin: 0;
+}
+.ruler.mini .limit {
+  top: 0;
+}
+.tasks figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.key i {
+  width: 18px;
+  height: 8px;
+  border-radius: 3px;
+  background: #2f3c3a;
+}
+.key.flaw i {
+  background: var(--coral);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin: 10px 0 30px;
+}
+.facts div {
+  border-top: 2px solid var(--line);
+  padding-top: 14px;
+}
+.facts b {
+  display: block;
+  font:
+    850 26px / 1.1 Anybody,
+    sans-serif;
+  font-stretch: 90%;
+  margin-bottom: 8px;
+}
+.facts span {
+  font-size: 14px;
+  color: var(--mut);
+  line-height: 1.5;
+}
+
+/* ---------- about and footer ---------- */
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.projects li {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  display: grid;
+  gap: 3px;
+}
+.projects a,
+.projects b {
+  font-weight: 700;
+  color: var(--mint);
+}
+.projects b {
+  color: var(--ink);
+}
+.projects span {
+  font-size: 15px;
+  color: var(--mut);
+}
+.foot {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px var(--pad) 60px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--mut);
+}
+.foot-cta {
+  color: var(--soft);
+  font-size: 16px;
+}
+.foot-cta b {
+  color: var(--ink);
+}
+.foot a {
+  color: var(--mint);
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 960px) {
+  .nav nav {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .nav nav {
+    display: none;
+  }
+  .variants,
+  .decisions {
+    grid-template-columns: 1fr;
+  }
+  .chapter {
+    padding-top: 52px;
+    padding-bottom: 60px;
+  }
+  .ruler .lab:not(.start):not(.end) {
+    font-size: 12px;
+  }
+  /* The amber limit sits at 80%: on a phone its label goes on the left of the line, so it stays on screen. */
+  .ruler .limlab:not(.coral) {
+    transform: translateX(calc(-100% - 8px));
+  }
+}
+@media (max-width: 460px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .pill {
+    padding: 7px 12px;
+  }
+}

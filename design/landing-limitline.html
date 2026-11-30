@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit line · three variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+  /* App palette, shared by all three variations */
+  :root {
+    --paper: #101517; --surface: #1c2426; --line: #303a3c;
+    --ink: #f5f7f6; --soft: #cfd8d6; --mut: #a8b4b5;
+    --mint: #c3f9de; --mint2: #85e7c0; --atlas: #8fdcb8; --north: #83aeca; --tan: #dca970;
+    --limit: #f0c36a; --coral: #f08a7a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9dde3; font-family: 'Hanken Grotesk', sans-serif; color: #12161f; }
+  a { color: inherit; }
+  .intro { max-width: 1180px; margin: 0 auto; padding: 36px 24px 6px; }
+  .intro h1 { font: 700 28px/1.15 'Hanken Grotesk'; margin: 0 0 8px; }
+  .intro p { margin: 0; max-width: 760px; line-height: 1.5; color: #444b57; }
+  .name { max-width: 1180px; margin: 34px auto 10px; padding: 0 24px; }
+  .name b { font-size: 20px; }
+  .name p { margin: 4px 0 0; color: #444b57; max-width: 780px; line-height: 1.45; font-size: 15px; }
+  .frame { max-width: 1180px; margin: 0 auto 30px; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(20,28,45,.18);
+           color: var(--ink); background: radial-gradient(ellipse at 70% 0%, #384944 0%, transparent 50%), linear-gradient(170deg, #182421, #101517 40%); position: relative; }
+  .top { display: flex; gap: 26px; align-items: center; padding: 22px 44px; font-size: 15px; position: relative; z-index: 2; }
+  .top b { font: 800 19px 'Anybody'; font-stretch: 120%; margin-right: auto; }
+  .display { font-family: 'Anybody'; font-weight: 850; font-stretch: 64%; letter-spacing: -.005em; }
+  .go { font-weight: 700; font-size: 16px; text-decoration: none; color: var(--mint); border-bottom: 2px solid var(--mint); padding-bottom: 2px; }
+  .chip { display: inline-flex; gap: 10px; align-items: center; background: #302c21; border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.3; }
+  .chip i { font-style: normal; width: 24px; height: 24px; border-radius: 8px; background: var(--limit); color: #342914; display: grid; place-items: center; font-weight: 700; }
+  .choice { display: inline-flex; gap: 6px; }
+  .choice span { border: 1.5px solid #37473f; border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  .choice span.on { background: var(--mint); border-color: var(--mint); color: #122b20; }
+
+  /* =========================================================
+     A · The line runs through every chapter
+     The limit is a vertical amber line at 80% of the width, the full height of the page.
+     Every chapter draws its picture as bars on the same 0–25% scale.
+     ========================================================= */
+  .va::after { content: ''; position: absolute; top: 0; bottom: 0; left: 80%; width: 3px; background: var(--limit); z-index: 1; }
+  .va .limitnote { position: absolute; left: calc(80% + 14px); top: 96px; font-weight: 600; font-size: 14px; line-height: 1.3; color: var(--limit); z-index: 2; }
+  .va .bar { margin-top: 46px; width: 74%; background: linear-gradient(100deg, #d3ffe9, var(--mint2)); color: #101517; padding: 44px 44px 48px; border-radius: 0 14px 14px 0; position: relative; z-index: 2; }
+  .va .bar h2 { margin: 0; font-size: 92px; line-height: .92; max-width: 720px; }
+  .va .gapnote { position: absolute; left: 100%; width: 8.1%; top: 50%; transform: translateY(-50%); text-align: center; font-weight: 700; font-size: 15px; line-height: 1.25; color: var(--ink); }
+  .va .gapnote small { display: block; font-weight: 500; color: var(--mut); font-size: 12px; margin-top: 4px; }
+  .va .scale { display: flex; justify-content: space-between; width: 74%; padding: 8px 0 0 44px; color: var(--mut); font-size: 13px; position: relative; z-index: 2; }
+  .va .under { display: grid; grid-template-columns: 1fr auto; gap: 40px; padding: 34px 44px 70px; width: 76%; position: relative; z-index: 2; align-items: start; }
+  .va .under p { margin: 0; font-size: 19px; line-height: 1.55; max-width: 470px; color: var(--soft); }
+  .va .links { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .va section { padding: 76px 44px 84px; border-top: 1px solid var(--line); position: relative; z-index: 2; }
+  .va h3 { font-size: 56px; line-height: .98; margin: 0 0 16px; max-width: 70%; }
+  .va section > p { font-size: 18px; line-height: 1.6; max-width: 560px; margin: 0 0 34px; color: var(--soft); }
+  .va .rows { display: grid; gap: 12px; width: calc(100% + 88px); margin-left: -44px; }
+  .va .r { display: flex; align-items: center; gap: 16px; height: 60px; border-radius: 0 12px 12px 0; background: var(--surface); padding: 0 20px 0 44px; font-size: 16px; border-right: 4px solid var(--c, var(--atlas)); }
+  .va .r b { font-weight: 700; }
+  .va .r span { margin-left: auto; color: var(--mut); font-size: 14px; white-space: nowrap; }
+  .va .r.over { background: rgba(240, 138, 122, 0.14); color: #ffd9d2; --c: var(--coral); }
+  .va .r.over span { color: var(--coral); font-weight: 700; }
+  .va .moment { position: relative; width: calc(100% + 88px); margin-left: -44px; height: 70px; }
+  .va .moment .fill { position: absolute; left: 0; top: 14px; height: 42px; width: 74%; border-radius: 0 12px 12px 0; background: linear-gradient(100deg, #d3ffe9, var(--mint2)); }
+  .va .moment .old { position: absolute; left: 64%; top: 4px; bottom: 4px; width: 2px; background: #101517; }
+  .va .moment .oldlabel { position: absolute; left: calc(64% - 120px); width: 112px; text-align: right; top: 24px; font-size: 13px; color: #101517; font-weight: 600; }
+  .va .tasks { display: grid; gap: 6px; width: calc(100% + 88px); margin-left: -44px; }
+  .va .t { height: 18px; border-radius: 0 6px 6px 0; background: #2a3634; }
+  .va .t.flaw { background: var(--coral); opacity: .85; }
+  .va .legend { display: flex; gap: 20px; margin-top: 16px; font-size: 14px; color: var(--mut); }
+  .va .legend i { display: inline-block; width: 18px; height: 8px; border-radius: 3px; vertical-align: middle; margin-right: 8px; }
+
+  /* =========================================================
+     B · The page fills up as you read
+     A slim gauge on the left edge fills as you scroll; the amber tick at 80% of its height
+     is the limit. Chapters are dots on the gauge, and the research chapter sits at the limit.
+     ========================================================= */
+  .vb { display: grid; grid-template-columns: 120px minmax(0, 1fr); }
+  .vb .top { grid-column: 1 / -1; }
+  .vb .rail { position: relative; border-right: 1px solid var(--line); }
+  .vb .track { position: sticky; top: 30px; margin: 30px auto 0; width: 14px; height: 640px; border-radius: 9px; background: #1f2a2b; }
+  .vb .track .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 74%; border-radius: 9px; background: linear-gradient(0deg, var(--mint2), #d3ffe9); }
+  .vb .track .lim { position: absolute; left: -14px; right: -14px; bottom: 80%; height: 3px; background: var(--limit); }
+  .vb .track .limlabel { position: absolute; left: 24px; bottom: calc(80% - 8px); font-size: 12px; color: var(--limit); font-weight: 700; white-space: nowrap; }
+  .vb .track .dot { position: absolute; left: -5px; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 2px solid var(--mint2); }
+  .vb .track .dot.here { background: var(--mint); }
+  .vb .main { padding: 10px 64px 70px 56px; }
+  .vb h2 { font-size: 104px; line-height: .9; margin: 40px 0 28px; max-width: 860px; }
+  .vb .lede { font-size: 20px; line-height: 1.55; color: var(--soft); max-width: 600px; margin: 0 0 26px; }
+  .vb .links { display: flex; gap: 26px; }
+  .vb section { padding: 70px 0 10px; border-top: 1px solid var(--line); margin-top: 70px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 48px; align-items: center; }
+  .vb h3 { font-size: 52px; line-height: .98; margin: 0 0 16px; }
+  .vb section p { font-size: 18px; line-height: 1.6; color: var(--soft); margin: 0 0 18px; max-width: 520px; }
+  .vb .phone { background: var(--paper); border: 1px solid var(--line); border-radius: 30px; padding: 18px; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .vb .phone .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; gap: 10px; }
+  .vb .phone .row:last-child { border: 0; }
+  .vb .phone small { display: block; color: var(--mut); font-size: 12px; }
+  .vb .phone .gauge { height: 10px; border-radius: 9px; background: #2a3634; position: relative; margin: 14px 0 6px; }
+  .vb .phone .gauge i { position: absolute; left: 0; top: 0; bottom: 0; width: 74%; border-radius: 9px; background: var(--atlas); }
+  .vb .phone .gauge b { position: absolute; left: 80%; top: -5px; bottom: -5px; width: 2px; background: var(--limit); }
+
+  /* =========================================================
+     C · Every chapter is a point on the scale
+     Each chapter opens with the 0–25% ruler and one number placed where it belongs on it:
+     16% a month ago, 18.5% now, 20% the limit, 7.5% for the flawed idea’s ETF (with its own 5% limit).
+     ========================================================= */
+  .vc .hero { padding: 40px 44px 70px; }
+  .vc .ruler { position: relative; height: 150px; margin: 10px 0 30px; }
+  .vc .ruler .axis { position: absolute; left: 0; right: 0; bottom: 30px; height: 2px; background: var(--line); }
+  .vc .ruler .num { position: absolute; bottom: 36px; transform: translateX(calc(-100% - 12px)); font-family: 'Anybody'; font-weight: 850; font-stretch: 130%; font-size: 92px; line-height: 1; white-space: nowrap; }
+  .vc .ruler .tick { position: absolute; bottom: 22px; width: 2px; height: 18px; background: var(--mut); }
+  .vc .ruler .lab { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 13px; color: var(--mut); white-space: nowrap; }
+  .vc .ruler .limit { position: absolute; top: 0; bottom: 22px; width: 3px; background: var(--limit); }
+  .vc .ruler .limlab { position: absolute; top: 0; font-size: 13px; color: var(--limit); font-weight: 700; transform: translateX(8px); }
+  .vc h2 { font-size: 64px; line-height: .96; margin: 0 0 20px; max-width: 900px; }
+  .vc .lede { font-size: 20px; line-height: 1.55; color: var(--soft); max-width: 620px; margin: 0 0 26px; }
+  .vc .links { display: flex; gap: 26px; }
+  .vc section { padding: 60px 44px 70px; border-top: 1px solid var(--line); }
+  .vc .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .vc h3 { font-size: 46px; line-height: .98; margin: 0 0 14px; }
+  .vc section p { font-size: 18px; line-height: 1.6; color: var(--soft); margin: 0 0 16px; max-width: 520px; }
+  .vc .trade { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .vc .trade b { font-weight: 700; }
+
+  @media (max-width: 760px) {
+    .va .bar h2 { font-size: 50px; } .va h3 { font-size: 38px; max-width: 100%; } .va .under { grid-template-columns: 1fr; }
+    .vb { grid-template-columns: 40px minmax(0, 1fr); } .vb h2 { font-size: 56px; } .vb section { grid-template-columns: 1fr; } .vb .main { padding: 10px 20px 50px; }
+    .vc .cols { grid-template-columns: 1fr; } .vc .ruler .num { font-size: 52px; } .vc h2 { font-size: 42px; }
+  }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Limit line · three variations</h1>
+  <p>All three keep the idea that the page itself is the position and the investor’s limit is the one line that matters. They differ in how the line carries the story further down. Colours are the prototype’s own: graphite green, mint, amber for the limit, coral for over the limit.</p>
+</div>
+
+<!-- ===================== A ===================== -->
+<div class="name"><b>A · The line runs through every chapter</b><p>The amber limit stays at the same place from top to bottom. Each chapter draws its picture as bars on that scale: the drift, the AI ideas, the trades, the twelve tasks. Whatever crosses the line is coral. The strongest continuity; the line becomes the page’s spine.</p></div>
+<div class="frame va">
+  <div class="top"><b>TradeDraft</b><a href="#">The story</a><a href="#">Research plan</a><a href="#">Prototype</a><span>EN / DE</span></div>
+  <span class="limitnote">Your limit<br>20%</span>
+  <div class="bar"><h2 class="display">An AI second opinion that leaves the decision with you</h2><span class="gapnote">€150<small>left</small></span></div>
+  <div class="scale"><span>0%</span><span>Atlas today, 18.5%</span></div>
+  <div class="under">
+    <p>An investing app suggests trades. This case shows how to present them so people accept good advice, catch bad advice and still own the decision — and how I will test it.</p>
+    <div class="links"><a class="go" href="#">Read the story</a><a class="go" href="#">Try the prototype</a></div>
+  </div>
+
+  <section>
+    <h3 class="display">A month ago Atlas was at 16%</h3>
+    <p>It grew to 18.5% of the portfolio. Nothing is wrong yet, so the app stays calm: an amber note, the room left in euros, and three ways forward.</p>
+    <div class="moment"><span class="fill"></span><span class="old"></span><span class="oldlabel">16% a month ago</span></div>
+    <p style="margin:26px 0 0"><span class="chip"><i>!</i><span><b>Atlas is close to your limit</b><br>18.5% of 20% · about €150 left</span></span></p>
+  </section>
+
+  <section>
+    <h3 class="display">When the AI is usually right, people stop checking</h3>
+    <p>After a few good suggestions, the plausible but flawed one goes through. In the study it sounds just as sure as the others.</p>
+    <div class="rows">
+      <div class="r" style="width:64%"><b>Trim Atlas by €250</b><span>Atlas 16%</span></div>
+      <div class="r" style="width:62%"><b>Rebalance into two ETFs</b><span>Atlas 15.5%</span></div>
+      <div class="r over" style="width:94%"><b>Move €300 into North</b><span>North 7.5%, its limit is 5%</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="display">Decide trade by trade</h3>
+    <p>No “accept all”. Each trade shows the share it leaves behind, next to the limit it has to respect.</p>
+    <div class="rows">
+      <div class="r" style="width:64%"><b>Sell Atlas €300</b><span class="choice"><span class="on">Accept</span><span>Change</span><span>Reject</span></span></div>
+      <div class="r" style="width:34%;--c:var(--north)"><b>Buy North €200</b><span class="choice"><span>Accept</span><span class="on">Change</span><span>Reject</span></span></div>
+      <div class="r" style="width:40%;--c:var(--tan)"><b>Buy Line €100</b><span class="choice"><span>Accept</span><span>Change</span><span class="on">Reject</span></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="display">Twelve tasks. Six cross a line.</h3>
+    <p>Every participant meets all six ways of showing the AI idea. In half of the tasks the idea breaks something a careful investor can see.</p>
+    <div class="tasks">
+      <div class="t" style="width:62%"></div><div class="t flaw" style="width:91%"></div><div class="t" style="width:55%"></div><div class="t flaw" style="width:96%"></div>
+      <div class="t flaw" style="width:88%"></div><div class="t" style="width:66%"></div><div class="t flaw" style="width:93%"></div><div class="t" style="width:58%"></div>
+      <div class="t" style="width:70%"></div><div class="t flaw" style="width:90%"></div><div class="t" style="width:60%"></div><div class="t flaw" style="width:97%"></div>
+    </div>
+    <div class="legend"><span><i style="background:#2a3634"></i>sound idea</span><span><i style="background:var(--coral)"></i>flawed idea</span></div>
+    <p style="margin:28px 0 0"><a class="go" href="#">Read the full research plan</a></p>
+  </section>
+</div>
+
+<!-- ===================== B ===================== -->
+<div class="name"><b>B · The page fills up as you read</b><p>A slim gauge on the left edge fills as you scroll, like Atlas’s share. Chapters sit on it as dots; when the reader gets to how the study works, the gauge reaches the amber limit. Quieter on the surface, with one orchestrated moment: crossing the line.</p></div>
+<div class="frame vb">
+  <div class="top"><b>TradeDraft</b><a href="#">The story</a><a href="#">Research plan</a><a href="#">Prototype</a><span>EN / DE</span></div>
+  <div class="rail">
+    <div class="track">
+      <span class="fill"></span>
+      <span class="dot here" style="bottom:4%"></span><span class="dot here" style="bottom:22%"></span><span class="dot here" style="bottom:40%"></span><span class="dot here" style="bottom:58%"></span><span class="dot" style="bottom:76%"></span><span class="dot" style="bottom:94%"></span>
+      <span class="lim"></span><span class="limlabel">20%</span>
+    </div>
+  </div>
+  <div class="main">
+    <h2 class="display">An AI second opinion that leaves the decision with you</h2>
+    <p class="lede">An investing app suggests trades. How should it show them, so people accept good advice, catch bad advice and still own the decision?</p>
+    <div class="links"><a class="go" href="#">Read the story</a><a class="go" href="#">Try the prototype</a></div>
+
+    <section>
+      <div>
+        <h3 class="display">One stock drifts toward the investor’s own limit</h3>
+        <p>Atlas grew from 16% to 18.5% of a €10,000 portfolio this month. The investor’s limit is 20%, so about €150 is left.</p>
+        <p>The app could raise an alarm. It doesn’t: a warning is not an error.</p>
+      </div>
+      <div class="phone">
+        <span class="chip"><i>!</i><span><b>Atlas is close to your limit</b><br>18.5% of 20%</span></span>
+        <div class="gauge"><i></i><b></b></div>
+        <div class="row"><span>Room to the limit<small>1.5 pp</small></span><b>≈ €150</b></div>
+        <div class="row"><span>If Atlas falls 10%</span><b>−€185</b></div>
+      </div>
+    </section>
+
+    <section>
+      <div>
+        <h3 class="display">Decide trade by trade</h3>
+        <p>The AI proposes three trades. The investor accepts, changes or rejects each one; there is no “accept all”.</p>
+      </div>
+      <div class="phone">
+        <div class="row"><span><b>Sell Atlas</b><small>Atlas 18.5% → 15.5% · limit 20%</small></span><b>€300</b></div>
+        <div class="row"><span class="choice"><span class="on">Accept</span><span>Change</span><span>Reject</span></span></div>
+        <div class="row"><span><b>Buy North</b><small>North 4% → 6% · no limit</small></span><b>€200</b></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== C ===================== -->
+<div class="name"><b>C · Every chapter is a point on the scale</b><p>Each chapter opens with the same 0–25% ruler and one large number placed exactly where it belongs: 18.5% now, 16% a month ago, 7.5% for the ETF the flawed idea overloads. The numbers carry the story; the text follows them.</p></div>
+<div class="frame vc">
+  <div class="top"><b>TradeDraft</b><a href="#">The story</a><a href="#">Research plan</a><a href="#">Prototype</a><span>EN / DE</span></div>
+  <div class="hero">
+    <div class="ruler">
+      <span class="axis"></span>
+      <span class="num" style="left:74%;color:var(--mint)">18.5%</span>
+      <span class="tick" style="left:0"></span><span class="lab" style="left:1%">0%</span>
+      <span class="tick" style="left:74%"></span>
+      <span class="limit" style="left:80%"></span><span class="limlab" style="left:80%">your limit, 20%</span>
+      <span class="tick" style="left:calc(100% - 2px)"></span><span class="lab" style="left:97%">25%</span>
+    </div>
+    <h2 class="display">An AI second opinion that leaves the decision with you</h2>
+    <p class="lede">An investing app suggests trades. This case shows how to present them so people accept good advice, catch bad advice and still own the decision — and how I will test it.</p>
+    <div class="links"><a class="go" href="#">Read the story</a><a class="go" href="#">Try the prototype</a></div>
+  </div>
+  <section>
+    <div class="ruler">
+      <span class="axis"></span>
+      <span class="num" style="left:64%;color:var(--soft)">16%</span>
+      <span class="tick" style="left:64%"></span><span class="lab" style="left:64%">a month ago</span>
+      <span class="limit" style="left:80%"></span><span class="limlab" style="left:80%">20%</span>
+    </div>
+    <div class="cols">
+      <div><h3 class="display">A calm warning, in euros</h3><p>From 16% to 18.5% in a month. “If Atlas falls 10%, the portfolio loses about €185; a month ago it would have been €155” gives a sense of scale that “volatility is higher” never does.</p></div>
+      <div><span class="chip"><i>!</i><span><b>Atlas is close to your limit</b><br>18.5% of 20% · about €150 left</span></span></div>
+    </div>
+  </section>
+  <section>
+    <div class="ruler">
+      <span class="axis"></span>
+      <span class="num" style="left:30%;color:var(--coral);transform:translateX(12px)">7.5%</span>
+      <span class="tick" style="left:30%"></span><span class="lab" style="left:30%">North after the idea</span>
+      <span class="limit" style="left:20%;background:var(--coral)"></span><span class="limlab" style="left:20%;color:var(--coral)">North’s limit, 5%</span>
+    </div>
+    <div class="cols">
+      <div><h3 class="display">The idea sounded just as sure</h3><p>“Move €300 into North.” The AI is 80% confident, as always. But North has its own 5% limit, and the idea takes it to 7.5%. Six of the twelve study tasks hide a flaw like this.</p><p><a class="go" href="#">How the study catches it</a></p></div>
+      <div>
+        <div class="trade"><span><b>Sell Atlas</b> €300</span><span class="choice"><span class="on">Accept</span><span>Change</span><span>Reject</span></span></div>
+        <div class="trade"><span><b>Buy North</b> €300</span><span class="choice"><span>Accept</span><span>Change</span><span class="on">Reject</span></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

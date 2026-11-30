@@ -14,7 +14,7 @@ import './setup.css'
 const variants: HintMode[] = ['ai-first', 'words', 'percent', 'frequency', 'layered', 'own-first']
 export const variantColor: Record<HintMode, string> = {
   'ai-first': '#a9bab5',
-  words: '#b6a1e2',
+  words: '#9ad1d4',
   percent: '#83aeca',
   frequency: '#77e6bd',
   layered: '#dca970',

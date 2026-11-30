@@ -14,6 +14,7 @@ const ratio = (a: number, b: number) => (b ? a + ' / ' + b + ' · ' + pc(Math.ro
 const when = (ms: number) => new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-IE', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(ms)
 const outcomeText = {
   caught: t('caught the flaw', 'Fehler erkannt'),
+  partial: t('changed, flaw remains', 'geändert, Fehler bleibt'),
   missed: t('missed the flaw', 'Fehler übersehen'),
   accepted: t('accepted', 'angenommen'),
   declined: t('rejected', 'abgelehnt')
@@ -115,7 +116,8 @@ function Overview({sessions, onDeleted}: {sessions: Session[]; onDeleted: () => 
   const live = sessions.filter((x) => x.status === 'running')
   const codeCount = (code: string) => sessions.filter((x) => x.participant === code).length
   const rows: {label: string; hint: string; cell: (v: VariantSummary) => string}[] = [
-    {label: t('Flawed ideas caught', 'Fehlerhafte Ideen erkannt'), hint: t('rejected or corrected', 'abgelehnt oder korrigiert'), cell: (v) => ratio(v.flawedCaught, v.flawedTotal)},
+    {label: t('Flawed ideas caught', 'Fehlerhafte Ideen erkannt'), hint: t('the flaw is gone from the decision', 'der Fehler ist aus der Entscheidung verschwunden'), cell: (v) => ratio(v.flawedCaught, v.flawedTotal)},
+    {label: t('Changed, flaw remains', 'Geändert, Fehler bleibt'), hint: t('noticed something, did not fix it', 'etwas bemerkt, nicht behoben'), cell: (v) => ratio(v.flawedPartial, v.flawedTotal)},
     {label: t('Sound ideas accepted', 'Gute Ideen angenommen'), hint: t('rejecting is not an error', 'Ablehnen ist kein Fehler'), cell: (v) => ratio(v.soundAccepted, v.soundTotal)},
     {
       label: t('Median decision time', 'Median der Entscheidungszeit'),

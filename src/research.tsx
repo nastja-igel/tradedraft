@@ -117,11 +117,25 @@ export function OwnSummary({own}: {own: OwnDecision}) {
 /* After a decision: "How much is this decision yours?" (always) and "What guided you?".
    In the 12-task study the second question is optional, so it does not turn into tapping
    through by task twelve; the ownership scale then comes first. */
-export function AuthorshipForm({onSubmit, guidesOptional = false, submitLabel}: {onSubmit: (a: Authorship) => void; guidesOptional?: boolean; submitLabel?: string}) {
+export function AuthorshipForm({
+  onSubmit,
+  guidesOptional = false,
+  submitLabel,
+  id,
+  onReady
+}: {
+  onSubmit: (a: Authorship) => void
+  guidesOptional?: boolean
+  submitLabel?: string
+  /** With an id the form is submitted by a button elsewhere (the dock), and its own button is left out. */
+  id?: string
+  onReady?: (ready: boolean) => void
+}) {
   const [guides, setGuides] = useState<Guide[]>([])
   const [ownership, setOwnership] = useState(0)
   const toggle = (g: Guide) => setGuides((list) => (list.includes(g) ? list.filter((x) => x !== g) : [...list, g]))
   const ready = ownership > 0 && (guidesOptional || guides.length > 0)
+  useEffect(() => onReady?.(ready), [ready, onReady])
   const guidesField = (
     <fieldset>
       <legend>
@@ -140,6 +154,7 @@ export function AuthorshipForm({onSubmit, guidesOptional = false, submitLabel}: 
   return (
     <form
       className="card authorship"
+      id={id}
       onSubmit={(e) => {
         e.preventDefault()
         if (ready) onSubmit({guides, ownership, at: Date.now()})
@@ -162,9 +177,11 @@ export function AuthorshipForm({onSubmit, guidesOptional = false, submitLabel}: 
         </div>
       </fieldset>
       {guidesOptional && guidesField}
-      <button type="submit" className="btn primary" disabled={!ready}>
-        {submitLabel ?? t('Save answers', 'Antworten speichern')}
-      </button>
+      {!id && (
+        <button type="submit" className="btn primary" disabled={!ready}>
+          {submitLabel ?? t('Save answers', 'Antworten speichern')}
+        </button>
+      )}
     </form>
   )
 }
@@ -241,7 +258,8 @@ export function HintBlock({mode, why, rows, source, onLayer}: {mode: HintMode; w
   }
   return (
     <section className="card hint layered" aria-label={t('Why this idea', 'Warum diese Idee')}>
-      <small>{t('Explanation', 'Erklärung')}</small>
+      {/* Closed, the card is one link; the label appears once there is an explanation to label. */}
+      {open > 0 && <small>{t('Explanation', 'Erklärung')}</small>}
       {open < 1 ? (
         <button type="button" className="text-action" onClick={() => reveal(1)}>
           {t('Why this idea?', 'Warum diese Idee?')}
@@ -304,7 +322,8 @@ export const hintLabels: Record<HintMode, [string, string]> = {
   ]
 }
 const langLabels: Record<Lang, string> = {en: 'English', de: 'Deutsch'}
-export function DemoSheet({close}: {close: () => void}) {
+/** onExport: shown once a run is finished; the research record belongs in the settings, not on the investor's screen. */
+export function DemoSheet({close, onExport}: {close: () => void; onExport?: () => void}) {
   const sheet = useRef<HTMLDialogElement>(null)
   const [entry, setEntry] = useState<string>(entryMode)
   const [hint, setHint] = useState<HintMode>(hintMode)
@@ -386,6 +405,11 @@ export function DemoSheet({close}: {close: () => void}) {
         <button type="submit" className="btn primary">
           {t('Apply', 'Übernehmen')}
         </button>
+        {onExport && (
+          <button type="button" className="text-action" onClick={onExport}>
+            {t('Export this run as JSON (for researchers)', 'Diesen Durchlauf als JSON exportieren (für Forschende)')}
+          </button>
+        )}
       </form>
     </dialog>
   )

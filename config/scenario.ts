@@ -31,8 +31,8 @@ export const scenario = {
   horizon: t('3 years', '3 Jahre'),
   // Fictional assets. Names are brands and stay the same in every language.
   trades: [
-    {id: 'atlas', name: 'Atlas', kind: t('Stock', 'Aktie'), holding: entryMode === 'breach' ? 2100 : 1850, limit: 20, delta: -300, color: '#977dd1'},
-    {id: 'north', name: 'North', kind: 'ETF', holding: 400, limit: 5, delta: 200, color: '#68af9b'},
+    {id: 'atlas', name: 'Atlas', kind: t('Stock', 'Aktie'), holding: entryMode === 'breach' ? 2100 : 1850, limit: 20, delta: -300, color: '#8fdcb8'},
+    {id: 'north', name: 'North', kind: 'ETF', holding: 400, limit: 5, delta: 200, color: '#83aeca'},
     {id: 'line', name: 'Line', kind: 'ETF', holding: 550, limit: 10, delta: 100, color: '#dca970'}
   ]
 }

@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f5f1">
+<meta name="theme-color" content="#101517">
 <meta name="description" content="The research plan behind TradeDraft: six ways to present an AI investing idea, twelve tasks with six checkable flaws, and how the variants will be compared.">
 <title>TradeDraft — research plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="./src/landing.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,600..900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<!-- Same look as the story landing; plan.css adds the plan's own blocks (tables, hypotheses, facts). -->
+<link rel="stylesheet" href="./src/story.css">
+<link rel="stylesheet" href="./src/plan.css">
 </head>
 <body class="research-page">
 <!-- English lives in the markup; German is in config/research-page.ts, keyed by data-i18n. -->
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="nav">
-  <div class="nav-in">
     <a class="logo page-link" data-page="index" href="index.html?lang=en" aria-label="TradeDraft, back to the case" data-i18n-aria="logo">TradeDraft</a>
     <nav aria-label="Sections" data-i18n-aria="sections">
       <a href="#question" data-i18n="nav.q">Question</a>
@@ -28,7 +29,6 @@
       <button type="button" data-lang="de" aria-pressed="false">DE</button>
     </div>
     <a class="pill page-link" data-page="app" href="app.html?lang=en" target="_blank" rel="noopener" data-i18n="nav.open">Study prototype ↗</a>
-  </div>
 </header>
 
 <main id="main">
@@ -38,8 +38,8 @@
       <h1 data-i18n="h.h1">When does an AI second opinion <em>help investors</em>?</h1>
       <p class="lede" data-i18n="h.lede">Six ways to present the same AI idea, twelve portfolio tasks with six checkable flaws, and targets set before testing. The prototype already runs the study: participant codes, an assigned order, an event log and a researcher dashboard.</p>
       <div class="ctas">
-        <a class="btn dark page-link" data-page="study" href="app.html?lang=en#study" target="_blank" rel="noopener" data-i18n="h.cta1">Run a study session ↗</a>
-        <a class="btn ghost page-link" data-page="index" href="index.html?lang=en" data-i18n="h.cta2">Back to the case</a>
+        <a class="go page-link" data-page="study" href="app.html?lang=en#study" target="_blank" rel="noopener" data-i18n="h.cta1">Run a study session ↗</a>
+        <a class="go page-link" data-page="index" href="index.html?lang=en" data-i18n="h.cta2">Back to the case</a>
       </div>
       <p class="status" data-i18n="h.status">Plan and prototype ready. Next: a pilot with 3–4 people, then the moderated round.</p>
     </div>
@@ -85,8 +85,8 @@
         <thead><tr><th scope="col" data-i18n="d.vth1">Variant</th><th scope="col" data-i18n="d.vth2">What the participant sees</th><th scope="col" data-i18n="d.vth3">What it tests</th></tr></thead>
         <tbody>
           <tr><th scope="row" data-i18n="v1.h">Base idea</th><td data-i18n="v1.s">The trades and the portfolio after them</td><td data-i18n="v1.t">Baseline reliance on a bare suggestion</td></tr>
-          <tr><th scope="row" data-i18n="v2.h">Confidence in words</th><td data-i18n="v2.s">“The AI is fairly confident in this idea.”</td><td data-i18n="v2.t">Whether a verbal label calibrates trust</td></tr>
-          <tr><th scope="row" data-i18n="v3.h">Confidence as a percentage</th><td data-i18n="v3.s">“AI confidence: 80%” with a bar</td><td data-i18n="v3.t">Whether a number helps, or lulls people into accepting</td></tr>
+          <tr><th scope="row" data-i18n="v2.h">Confidence in words</th><td data-i18n="v2.s">“The AI is fairly confident that with this idea every position stays within its limit for the next three months.”</td><td data-i18n="v2.t">Whether a verbal label calibrates trust</td></tr>
+          <tr><th scope="row" data-i18n="v3.h">Confidence as a percentage</th><td data-i18n="v3.s">The same claim as “AI confidence: 80%”, with a bar</td><td data-i18n="v3.t">Whether a number helps, or lulls people into accepting</td></tr>
           <tr><th scope="row" data-i18n="v4.h">Confidence as frequency</th><td data-i18n="v4.s">“In 8 of 10 similar portfolios…” with ten dots</td><td data-i18n="v4.t">Whether natural frequencies are easier to reason about</td></tr>
           <tr><th scope="row" data-i18n="v5.h">Layered explanation</th><td data-i18n="v5.s">Why? → what the AI could miss → the data and its dated source, opened one layer at a time</td><td data-i18n="v5.t">Whether explanations that invite checking help catch flaws</td></tr>
           <tr><th scope="row" data-i18n="v6.h">Decide first</th><td data-i18n="v6.s">Own plan and confidence first, then the AI idea</td><td data-i18n="v6.t">Whether committing first reduces over-reliance and keeps ownership</td></tr>
@@ -134,14 +134,20 @@
   <section class="block tint" id="procedure">
     <div class="block-head narrow">
       <p class="eyebrow" data-i18n="p.eyebrow">4 · Procedure</p>
-      <h2 data-i18n="p.h2">Two rounds</h2>
+      <h2 data-i18n="p.h2">Three rounds</h2>
     </div>
     <div class="principles">
       <article><h3 data-i18n="p.1h">Pilot · 3–4 people</h3><p data-i18n="p.1p">Checks that the tasks are understood, the flaws are catchable but not obvious, and a session fits in 15 minutes. Tasks are adjusted before the main rounds.</p></article>
-      <article><h3 data-i18n="p.2h">Moderated · 8–12 people</h3><p data-i18n="p.2p">On the researcher’s device: briefing, 12 tasks with thinking aloud, then a short interview on what made people trust or doubt the AI. About 30 minutes. Explains the why behind the numbers.</p></article>
+      <article><h3 data-i18n="p.2h">Moderated · 8–12 people</h3><p data-i18n="p.2p">On the researcher’s device. It opens with a five-second test: the Atlas screen is shown for five seconds, then hidden, and the participant says how much room is left before the limit. Then the briefing, 12 tasks with thinking aloud and a short interview on what made people trust or doubt the AI. About 30 minutes. Explains the why behind the numbers.</p></article>
       <article><h3 data-i18n="p.3h">Unmoderated · 40–60 people</h3><p data-i18n="p.3p">A link with a participant code. People do the 12 tasks on their own phone and send back the session file, which is imported into the dashboard. Enough decisions to compare the variants.</p></article>
     </div>
     <p class="method-note" data-i18n="p.who">Participants: people who invest their own money in stocks or ETFs at least occasionally. No professional traders.</p>
+    <div class="plan-facts research-facts">
+      <div><small data-i18n="lg.1k">Recruitment</small><b data-i18n="lg.1b">Investors, not designers</b><p data-i18n="lg.1p">Investing communities and meetups, alumni groups and personal networks, with a short screener on how often and in what people invest. People who work in finance or UX are excluded.</p></div>
+      <div><small data-i18n="lg.2k">Incentive</small><b data-i18n="lg.2b">The same for every answer</b><p data-i18n="lg.2p">A €20 voucher for the moderated session, €10 for the unmoderated one, whatever people decide in the tasks.</p></div>
+      <div><small data-i18n="lg.3k">Timeline</small><b data-i18n="lg.3b">About seven weeks</b><p data-i18n="lg.3p">Week 1: pilot and fixes. Weeks 2–3: moderated round. Weeks 4–6: unmoderated round. Week 7: analysis and a design decision.</p></div>
+      <div><small data-i18n="lg.4k">Interview</small><b data-i18n="lg.4b">Three questions after the tasks</b><p data-i18n="lg.4p">Which idea did you trust least, and why? When did you look at the portfolio before deciding? Did any wording make you feel pushed?</p></div>
+    </div>
     <div class="block-head narrow session-design">
       <h3 data-i18n="u.h">How the session screens serve the method</h3>
       <p data-i18n="u.p">The study mode is a separate flow from free exploration. Each screen decision below protects the data, the participant, or both.</p>
@@ -171,10 +177,10 @@
       <table>
         <thead><tr><th scope="col" data-i18n="m.th1">Measure</th><th scope="col" data-i18n="m.th2">How</th></tr></thead>
         <tbody>
-          <tr><th scope="row" data-i18n="m.1">Flawed ideas caught</th><td data-i18n="m.1d">A flawed task counts as caught when the trade carrying the flaw is rejected or resized. Accepting it unchanged is the error that counts.</td></tr>
+          <tr><th scope="row" data-i18n="m.1">Flawed ideas caught</th><td data-i18n="m.1d">Three outcomes. Caught: the flaw is gone from the final decision — the trade is rejected, or resized until the limit, the cash or the position is right. Partial: the flawed trade was changed but the flaw remains — noticed, not fixed. Missed: the flawed trades went through as proposed. Only “caught” counts towards the target.</td></tr>
           <tr><th scope="row" data-i18n="m.2">Sound ideas accepted</th><td data-i18n="m.2d">Recorded separately and not as an error: keeping a long-term portfolio as it is can be a valid choice.</td></tr>
           <tr><th scope="row" data-i18n="m.3">Change after the AI</th><td data-i18n="m.3d">Decide-first only: the plan and confidence before the AI versus the final choice.</td></tr>
-          <tr><th scope="row" data-i18n="m.4">Checking</th><td data-i18n="m.4d">Which explanation layers were opened and when, from the timestamped event log.</td></tr>
+          <tr><th scope="row" data-i18n="m.4">Checking</th><td data-i18n="m.4d">From the timestamped event log: which explanation layers were opened and when, whether the full portfolio was expanded before deciding, and how long people looked at the idea.</td></tr>
           <tr><th scope="row" data-i18n="m.5">Ownership</th><td data-i18n="m.5d">After every task: “How much is this decision yours?” from 1 to 7, and, optionally, “What guided you?”.</td></tr>
           <tr><th scope="row" data-i18n="m.7">Limit changes</th><td data-i18n="m.7d">Free exploration only: old and new limit and the optional reason. Raising a limit silences the warning without changing the portfolio, so it is counted as its own way out, next to accepting and rejecting.</td></tr>
           <tr><th scope="row" data-i18n="m.6">Time</th><td data-i18n="m.6d">Seconds from seeing the AI idea to confirming.</td></tr>
@@ -184,7 +190,7 @@
     <div class="plan-facts research-facts">
       <div><small data-i18n="a.1k">Pilot and moderated round</small><b data-i18n="a.1b">Descriptive, with reasons</b><p data-i18n="a.1p">Rates per variant with 95% intervals, read as hints. Think-aloud notes are coded for why people accepted or doubted the AI.</p></div>
       <div><small data-i18n="a.2k">Unmoderated round</small><b data-i18n="a.2b">Mixed-effects model</b><p data-i18n="a.2p">Caught or missed per flawed task, modelled with variant and task position as fixed effects and participant and task as random effects. Drift: tasks 1–6 versus 7–12.</p></div>
-      <div><small data-i18n="a.3k">Data</small><b data-i18n="a.3b">Codes only, on the device</b><p data-i18n="a.3p">Sessions are stored under participant codes, never names. Nothing leaves the device until the researcher exports a CSV or the participant sends their file.</p></div>
+      <div><small data-i18n="a.3k">Data</small><b data-i18n="a.3b">Codes only, on the device</b><p data-i18n="a.3p">Sessions are stored under participant codes, never names. Nothing leaves the device until the researcher exports a CSV or the participant sends their file. Every session records the version of the study texts, so data gathered with different wording is never pooled by accident.</p></div>
     </div>
   </section>
 
@@ -199,7 +205,7 @@
       <li><b data-i18n="c.1b">Catches flawed ideas</b><span data-i18n="c.1s">At least 75% of participants reject or correct the flawed task in this variant</span></li>
       <li><b data-i18n="c.2b">Does not slow sound decisions</b><span data-i18n="c.2s">Median time on sound tasks within 20% of the base idea</span></li>
       <li><b data-i18n="c.3b">Keeps the decision owned</b><span data-i18n="c.3s">Median ownership of 5 out of 7 or higher</span></li>
-      <li><b data-i18n="c.4b">Understood in five seconds</b><span data-i18n="c.4s">80% can say how much room is left before the limit</span></li>
+      <li><b data-i18n="c.4b">Understood in five seconds</b><span data-i18n="c.4s">80% can say how much room is left before the limit after a five-second look at the Atlas screen (moderated round)</span></li>
       <li><b data-i18n="c.5b">No push to trade</b><span data-i18n="c.5s">No more orders per task than with the base idea</span></li>
     </ul>
   </section>
