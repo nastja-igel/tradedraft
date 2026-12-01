@@ -191,6 +191,10 @@ export const landingDE: Record<string, string> = {
   'w.3p':
     'Ein KI-Assistent sucht Lieferanten und schlägt sie Einkäuferinnen und Einkäufern im industriellen Einkauf vor. Ich habe den Prozess mit dem Kunden analysiert, das MVP in fünf Schritte zerlegt, alle Bildschirme gestaltet und das Frontend mit KI-Unterstützung gebaut. Jetzt im Pilotbetrieb.',
   'w.3i': 'Eine KI-Funktion in einem echten B2B-Einkaufsprozess',
+  'w.4h': 'Ein Händlerportal, vom Katalog bis zur Bestellung',
+  'w.4p':
+    'Die Bestellseite, auf der rund 1.000 Händler Teile aus 65.000 Artikeln finden, bestellen und ihre Konten verwalten. Mein Prototyp gab die visuelle Richtung vor; danach habe ich die ganze Seite auf eine neue Technologie und Marke umgestellt und dabei alles erhalten, worauf sich Händler verlassen: Suche, Warenkorb, einen Checkout mit der vollständigen Bestelllogik, Bestellungen und das Konto. Ein Abgleich mit echten Daten fand fehlende Produkte in 108 von 162 Katalogbereichen, bevor ein Händler sie sah.',
+  'w.4i': 'Ein Produkt für Kundinnen und Kunden: Anmeldung, Checkout und Konto',
   'pd.eyebrow': 'Vom Prototyp zum Produkt',
   'pd.h2': 'Was das in einer echten App bedeuten würde',
   'pd.1h': 'Wo es lebt',
