@@ -6,6 +6,7 @@ export const landingDE: Record<string, string> = {
   'nav.try': 'Ausprobieren',
   'nav.decisions': 'Designentscheidungen',
   'nav.research': 'Forschung',
+  'nav.work': 'Projekte',
   'nav.open': 'Prototyp öffnen ↗',
   'hero.eyebrow': 'Konzeptfall · Produktdesign × Forschung',
   'hero.h1': 'Eine KI-Zweitmeinung – <em>die Entscheidung bleibt</em> bei Ihnen',
@@ -144,8 +145,18 @@ export const landingDE: Record<string, string> = {
   'rs.built':
     'Der Prototyp führt die Studie bereits wie eine Laborsitzung durch: Die Studienleitung wählt die Bedingung, die Person gibt ihren Code ein und willigt ein, 12 Aufgaben mit Pause, eine Auflösung am Ende und ein Live-Dashboard für Forschende mit Notizen und CSV-Export.',
   'it.eyebrow': 'Den eigenen Prototyp testen',
-  'it.h2': 'Was ich korrigiert habe, bevor jemand anderes es sah',
-  'it.p': 'Der Gang durch jeden Bildschirm – als teilnehmende Person und als Forscherin – zeigte Schwachstellen, die die Ergebnisse unzuverlässig gemacht hätten.',
+  'it.h2': 'Von KI-Agenten gebaut, von Hand geprüft',
+  'it.p':
+    'Ich habe die Bildschirme gestaltet und Szenario und Studienlogik als Spezifikationen geschrieben; KI-Coding-Agenten haben den Prototyp daraus gebaut. Das Tempo kam von den Agenten, die Qualität von dem, was ich geprüft habe.',
+  'bt.1b': 'Erst die Spezifikation',
+  'bt.1s': 'Jeder Bildschirm, jede Aufgabe und jede Messung stand fest, bevor Code entstand: was man sieht, was protokolliert wird, was als „erkannt“ zählt',
+  'bt.2b': 'Agenten bauen',
+  'bt.2s': 'React und TypeScript, von KI-Agenten aus diesen Spezifikationen erzeugt, auf Englisch und Deutsch',
+  'bt.3b': 'Tests sichern ab',
+  'bt.3s': 'Unit-Tests für Beträge, Entscheidungen, Bewertung, Aufgabenreihenfolge und Datenexport; Linting und eine CI-Prüfung vor jedem Deployment',
+  'bt.4b': 'Ich prüfe',
+  'bt.4s': 'Jeder Bildschirm durchgespielt als teilnehmende Person und als Forscherin, am Desktop und am Smartphone',
+  'bt.p': 'Einiges von dem, was die Prüfung gefunden hat. Kein Test wäre daran gescheitert, und jedes davon hätte die Studie oder die Bildschirme weniger vertrauenswürdig gemacht:',
   'it.1h': 'Drei Formate der Sicherheit sagten Verschiedenes',
   'it.1p':
     'Die Häufigkeitsvariante nannte ein Ergebnis und einen Zeitraum, Worte und Prozent nicht. Jetzt machen alle drei dieselbe Aussage, nur das Format unterscheidet sich, und die Prozentzahl entspricht genau „8 von 10“.',
@@ -155,6 +166,28 @@ export const landingDE: Record<string, string> = {
   'it.3p': '„Rückkehr zu 16 %“ markierte die ETF-Trades als abgelehnt. Jetzt füllt sie nur einen Betrag vor und führt zur Auswahl, wo jeder Trade weiterhin entschieden wird.',
   'it.4h': '„Erkannt“ war zu großzügig',
   'it.4p': 'Jede Änderung an einem fehlerhaften Trade zählte als erkannter Fehler. Eine Änderung, die den Fehler bestehen lässt, gilt jetzt als „teilweise“: bemerkt, nicht behoben.',
+  'it.5h': 'Zwei Sprachen, zwei Zahlen',
+  'it.5p': 'Der deutsche Text nannte 78 % Sicherheit der KI, der englische 80 %. In einer Studie darüber, wie Sicherheit dargestellt wird, hätte das allein den Vergleich zerstört.',
+  'it.6h': 'Eine Zahl, die nicht aufging',
+  'it.6p': '„Vor einem Monat wären es 155 € gewesen“ passte nicht zu 16 % von 10.000 €. Das Portfolio war vor einem Monat kleiner, und genau das sagt der Bildschirm jetzt: „bei einem Portfolio von 9.660 €“.',
+  'pd.5h': 'Was ich zuerst mit Compliance klären würde',
+  'pd.5p':
+    'Eine KI-Idee zu konkreten Trades kann einer Anlageberatung nahekommen. Vor dem Bau würde ich mit Compliance klären, ob sie als persönliche Empfehlung oder als allgemeine Information gilt, was offengelegt werden muss (dass sie von einer KI stammt, was sie nicht weiß, Kosten) und ob das Entscheidungsjournal als Nachweis dafür dienen kann, was gezeigt wurde und was die Kundin oder der Kunde gewählt hat.',
+  'w.h2': 'Umgesetzte Arbeit',
+  'w.p':
+    'TradeDraft ist ein Forschungsfall. Im Beruf arbeite ich an komplexen B2B-Produkten, gebaut mit KI-Agenten und echten Nutzerinnen und Nutzern. Kundennamen bleiben vertraulich; gern zeige ich die Arbeit in einem Gespräch.',
+  'w.1h': 'Ein Admin mit 56 Seiten, neu gestaltet',
+  'w.1p':
+    'Ein alter Admin eines Großhandelssystems war in einem einzigen KI-Durchlauf auf eine neue Technologie portiert worden: Die Bildschirme funktionierten, aber niemand hatte sie gestaltet. Ich habe Feedback-Runden mit allen Managerinnen und Managern geführt, die ihn nutzen, das alte System analysiert und ihn Bereich für Bereich neu gestaltet. KI-Agenten bauen nach meinen Spezifikationen auf einem Designsystem, an das sie sich halten müssen, abgesichert durch Tests, und jede Woche erreicht eine neue Version die Nutzenden. Desktop, Tablet und Smartphone.',
+  'w.1i': 'Ein internes Werkzeug für die Menschen, die täglich Bestellungen bearbeiten',
+  'w.2h': 'Ein Designsystem, fünf Produkte',
+  'w.2p':
+    'Ich habe Komponenten aus fünf Kundenprojekten in einem framework-unabhängigen Multi-Brand-Designsystem zusammengeführt: 65 Komponenten und Design-Tokens in drei Ebenen. Eine CSS-Codebasis gibt jedem Produkt sein eigenes Aussehen, dokumentiert in Storybook.',
+  'w.2i': 'Von der Spezifikation zum Code, ohne zweiten Komponentensatz',
+  'w.3h': 'ProcureAI: ein KI-Assistent für den Einkauf',
+  'w.3p':
+    'Ein KI-Assistent sucht Lieferanten und schlägt sie Einkäuferinnen und Einkäufern im industriellen Einkauf vor. Ich habe den Prozess mit dem Kunden analysiert, das MVP in fünf Schritte zerlegt, alle Bildschirme gestaltet und das Frontend mit KI-Unterstützung gebaut. Jetzt im Pilotbetrieb.',
+  'w.3i': 'Eine KI-Funktion in einem echten B2B-Einkaufsprozess',
   'pd.eyebrow': 'Vom Prototyp zum Produkt',
   'pd.h2': 'Was das in einer echten App bedeuten würde',
   'pd.1h': 'Wo es lebt',

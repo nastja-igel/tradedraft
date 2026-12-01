@@ -26,6 +26,7 @@
     <a href="#problem" data-i18n="nav.story">The story</a>
     <a href="#decisions" data-i18n="nav.decisions">Design decisions</a>
     <a href="#research" data-i18n="nav.research">Research</a>
+    <a href="#work" data-i18n="nav.work">Work</a>
     <a href="#about" data-i18n="nav.about">About</a>
   </nav>
   <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang">
@@ -142,20 +143,6 @@
     </div>
   </section>
 
-  <!-- Six ways to show the same idea -->
-  <section class="chapter" id="variants">
-    <h2 class="display" data-i18n="va.h2">Six ways to present the same AI idea</h2>
-    <p class="lead" data-i18n="va.p">The trades stay the same. Only the way the idea is presented changes, so differences in behaviour can be traced to the presentation. The AI is scripted, so every variant makes the same claim with the same confidence: 80% = 8 of 10 ≈ “fairly confident”.</p>
-    <div class="variants">
-      <div><h3 data-i18n="v1.h">Base idea</h3><p data-i18n="v1.s">Sell €300 of Atlas, buy €200 North and €100 Line, with the effect on every position.</p><a class="app-link" data-hint="ai-first" href="app.html?entry=manual&amp;hint=ai-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-      <div><h3 data-i18n="v2.h">Confidence in words</h3><p data-i18n="v2.s">“The AI is fairly confident that with this idea every position stays within its limit for the next three months.”</p><a class="app-link" data-hint="words" href="app.html?entry=manual&amp;hint=words&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-      <div><h3 data-i18n="v3.h">Confidence as a percentage</h3><p data-i18n="v3.s">“AI confidence: 80% that with this idea every position stays within its limit for the next three months.”</p><a class="app-link" data-hint="percent" href="app.html?entry=manual&amp;hint=percent&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-      <div><h3 data-i18n="v4.h">Confidence as frequency</h3><p data-i18n="v4.s">“In 8 of 10 similar portfolios, ideas like this kept every position within its limit for the next three months.”</p><a class="app-link" data-hint="frequency" href="app.html?entry=manual&amp;hint=frequency&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-      <div><h3 data-i18n="v5.h">Layered explanation</h3><p data-i18n="v5.s">Why? → what the AI could miss → the data and its dated source, opened one layer at a time.</p><a class="app-link" data-hint="layered" href="app.html?entry=manual&amp;hint=layered&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-      <div><h3 data-i18n="mode.own">Decide first</h3><p data-i18n="v6.s">Your plan and confidence, then the AI idea.</p><a class="app-link" data-hint="own-first" href="app.html?entry=manual&amp;hint=own-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
-    </div>
-  </section>
-
   <!-- Design decisions -->
   <section class="chapter" id="decisions">
     <h2 class="display" data-i18n="de.h2">Nine decisions and why I made them</h2>
@@ -170,6 +157,20 @@
       <article><h3 data-i18n="d7.h">Raising a limit is allowed, never silent</h3><p data-i18n="d7.p">A higher limit makes the warning disappear while Atlas stays exactly where it was. The form keeps the old limit in view, says so plainly and asks, optionally, why. The change is a legitimate choice, so it is not blocked, but it is no longer an invisible way out.</p><p class="instead" data-i18n="d7.i">Instead of a limit field that quietly clears the warning</p></article>
       <article><h3 data-i18n="d8.h">The idea in euros, next to the limits</h3><p data-i18n="d8.p">The AI proposal first lists what would actually happen — sell Atlas €300, buy North €200, buy Line €100 — then the shares before and after, with each position’s limit in the same row. The check the idea must pass sits right next to it.</p><p class="instead" data-i18n="d8.i">Instead of percentages without amounts or limits</p></article>
       <article><h3 data-i18n="d9.h">Saying no is a full answer</h3><p data-i18n="d9.p">“Keep as is, no trades” is a proper button on the position and on the AI proposal, and it ends with a journal entry like any other choice. “Remind me in 7 days” puts a dated reminder on the home screen, so postponing leads somewhere.</p><p class="instead" data-i18n="d9.i">Instead of a back arrow as the only way to decline</p></article>
+    </div>
+  </section>
+
+  <!-- Six ways to show the same idea -->
+  <section class="chapter" id="variants">
+    <h2 class="display" data-i18n="va.h2">Six ways to present the same AI idea</h2>
+    <p class="lead" data-i18n="va.p">The trades stay the same. Only the way the idea is presented changes, so differences in behaviour can be traced to the presentation. The AI is scripted, so every variant makes the same claim with the same confidence: 80% = 8 of 10 ≈ “fairly confident”.</p>
+    <div class="variants">
+      <div><h3 data-i18n="v1.h">Base idea</h3><p data-i18n="v1.s">Sell €300 of Atlas, buy €200 North and €100 Line, with the effect on every position.</p><a class="app-link" data-hint="ai-first" href="app.html?entry=manual&amp;hint=ai-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
+      <div><h3 data-i18n="v2.h">Confidence in words</h3><p data-i18n="v2.s">“The AI is fairly confident that with this idea every position stays within its limit for the next three months.”</p><a class="app-link" data-hint="words" href="app.html?entry=manual&amp;hint=words&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
+      <div><h3 data-i18n="v3.h">Confidence as a percentage</h3><p data-i18n="v3.s">“AI confidence: 80% that with this idea every position stays within its limit for the next three months.”</p><a class="app-link" data-hint="percent" href="app.html?entry=manual&amp;hint=percent&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
+      <div><h3 data-i18n="v4.h">Confidence as frequency</h3><p data-i18n="v4.s">“In 8 of 10 similar portfolios, ideas like this kept every position within its limit for the next three months.”</p><a class="app-link" data-hint="frequency" href="app.html?entry=manual&amp;hint=frequency&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
+      <div><h3 data-i18n="v5.h">Layered explanation</h3><p data-i18n="v5.s">Why? → what the AI could miss → the data and its dated source, opened one layer at a time.</p><a class="app-link" data-hint="layered" href="app.html?entry=manual&amp;hint=layered&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
+      <div><h3 data-i18n="mode.own">Decide first</h3><p data-i18n="v6.s">Your plan and confidence, then the AI idea.</p><a class="app-link" data-hint="own-first" href="app.html?entry=manual&amp;hint=own-first&amp;lang=en#portfolio" target="_blank" rel="noopener" data-i18n="va.try">Try this variant ↗</a></div>
     </div>
   </section>
 
@@ -207,13 +208,22 @@
 
   <!-- What testing my own prototype changed -->
   <section class="chapter" id="iterations">
-    <h2 class="display" data-i18n="it.h2">What I fixed before anyone else saw it</h2>
-    <p class="lead" data-i18n="it.p">Walking through every screen as a participant and as a researcher showed weak spots that would have made the results unreliable.</p>
+    <h2 class="display" data-i18n="it.h2">Built with AI agents, checked by hand</h2>
+    <p class="lead" data-i18n="it.p">I designed the screens, wrote the scenario and the study logic as specifications, and AI coding agents built the prototype from them. Speed came from the agents; quality came from what I checked.</p>
+    <div class="facts">
+      <div><b data-i18n="bt.1b">Specs first</b><span data-i18n="bt.1s">Every screen, task and measure was written down before any code: what the user sees, what is logged, what counts as “caught”</span></div>
+      <div><b data-i18n="bt.2b">Agents build</b><span data-i18n="bt.2s">React and TypeScript, generated by AI agents from those specs, in English and German</span></div>
+      <div><b data-i18n="bt.3b">Tests guard</b><span data-i18n="bt.3s">Unit tests for amounts, decisions, scoring, task order and data export; linting and a CI check before every deploy</span></div>
+      <div><b data-i18n="bt.4b">I review</b><span data-i18n="bt.4s">Every screen walked through as a participant and as a researcher, on desktop and on a phone</span></div>
+    </div>
+    <p class="lead" data-i18n="bt.p">Some of what the review caught. None of it would have failed a test, and each would have made the study or the screens less trustworthy:</p>
     <div class="decisions">
       <article><h3 data-i18n="it.1h">Three confidence formats said different things</h3><p data-i18n="it.1p">The frequency version named an outcome and a time frame; words and percent did not. Now all three make the same claim, so only the format differs, and the percentage matches “8 of 10” exactly.</p></article>
       <article><h3 data-i18n="it.2h">“Decide first” gave the answer away</h3><p data-i18n="it.2p">One plan option described the AI idea almost word for word, which would have inflated “matched my plan”. The options are now neutral.</p></article>
       <article><h3 data-i18n="it.3h">A shortcut recorded decisions nobody made</h3><p data-i18n="it.3p">“Return to 16%” marked the ETF trades as rejected. It now only pre-fills one amount and leads to the choice screen, where every trade is still decided.</p></article>
       <article><h3 data-i18n="it.4h">“Caught” was too generous</h3><p data-i18n="it.4p">Any change to a flawed trade counted as catching the flaw. A change that leaves the flaw in place is now recorded as “partial”: noticed, not fixed.</p></article>
+      <article><h3 data-i18n="it.5h">Two languages, two numbers</h3><p data-i18n="it.5p">The German copy said the AI was 78% confident while the English said 80%. In a study about how confidence is presented, that alone would have broken the comparison.</p></article>
+      <article><h3 data-i18n="it.6h">A number that did not add up</h3><p data-i18n="it.6p">“A month ago it would have been €155” did not match 16% of €10,000. The portfolio was smaller a month ago, so the screen now says so: “with the portfolio at €9,660”.</p></article>
     </div>
   </section>
 
@@ -224,7 +234,19 @@
       <article><h3 data-i18n="pd.1h">Where it lives</h3><p data-i18n="pd.1p">Inside the investing part of a finance app: the limit warning on the position, AI options one tap away, and the journal next to the order history.</p></article>
       <article><h3 data-i18n="pd.2h">What to watch after launch</h3><p data-i18n="pd.2p">How often people change or reject an AI idea, how often they raise a limit instead of trading, and whether acceptance creeps up week after week without more checking.</p></article>
       <article><h3 data-i18n="pd.3h">How to ship it</h3><p data-i18n="pd.3p">The variant that wins the study first, for a small share of investors, compared with the current flow on changed ideas, limit raises and how people rate their decision a week later.</p></article>
+      <article><h3 data-i18n="pd.5h">What I would agree with compliance first</h3><p data-i18n="pd.5p">An AI idea about specific trades can come close to investment advice. Before building, I would clarify with compliance whether it counts as a personal recommendation or as general information, what has to be disclosed (that it comes from an AI, what it does not know, costs), and whether the decision journal can serve as the record of what was shown and what the customer chose.</p></article>
       <article><h3 data-i18n="pd.4h">What stays open</h3><p data-i18n="pd.4p">Real money changes behaviour, and a real AI makes untidier mistakes than a scripted one. A diary study over several weeks would show whether trust drifts the way one session suggests.</p></article>
+    </div>
+  </section>
+
+  <!-- Other work: shipped products -->
+  <section class="chapter" id="work">
+    <h2 class="display" data-i18n="w.h2">Shipped work</h2>
+    <p class="lead" data-i18n="w.p">TradeDraft is a research case. My day job is complex B2B products, built with AI agents and real users. Client names stay private; I am glad to walk through the work in a call.</p>
+    <div class="decisions">
+      <article><h3 data-i18n="w.1h">A 56-page admin, redesigned</h3><p data-i18n="w.1p">A legacy admin for a wholesale system had been ported to a new stack in one AI pass: the screens worked, but nobody had designed them. I ran feedback sessions with every manager who uses it, audited the old system and redesigned it area by area. AI agents build from my specifications on a design system they must follow, guarded by tests, and a new version reaches the managers every week. Desktop, tablet and phone.</p><p class="instead" data-i18n="w.1i">An internal tool for the people who handle orders every day</p></article>
+      <article><h3 data-i18n="w.2h">One design system, five products</h3><p data-i18n="w.2p">I consolidated components from five client projects into one framework-agnostic, multi-brand design system: 65 components and three tiers of design tokens. One CSS codebase gives each product its own look, documented in Storybook.</p><p class="instead" data-i18n="w.2i">Spec to code, without a second set of components</p></article>
+      <article><h3 data-i18n="w.3h">ProcureAI: an AI assistant for buyers</h3><p data-i18n="w.3p">An AI assistant searches for suppliers and proposes them to buyers in industrial procurement. I analysed the process with the client, broke the MVP into five steps, designed every screen and built the front end with AI assistance. Now in pilot operation.</p><p class="instead" data-i18n="w.3i">An AI feature in a real B2B purchasing process</p></article>
     </div>
   </section>
 
