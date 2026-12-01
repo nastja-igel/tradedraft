@@ -34,6 +34,8 @@ export const landingDE: Record<string, string> = {
   'pr.p2':
     'Es gibt ein zweites, leiseres Risiko. Wenn die App entscheidet und man nur noch auf „Annehmen“ tippt, fühlt sich die Entscheidung nicht mehr wie die eigene an. Das zählt für Vertrauen, fürs Lernen und dafür, wie Menschen reagieren, wenn der Markt dreht.',
   'pr.callout': 'Das Ziel ist <b>angemessenes Vertrauen</b>: gute Vorschläge annehmen, fehlerhafte erkennen und die Entscheidung selbst behalten.',
+  'pr.p3':
+    'Deshalb reicht ein Usability-Test für eine KI-Funktion nicht aus. Er zeigt, ob Menschen den Bildschirm verstehen, nicht, ob sie noch selbst denken, sobald die KI wie eine Expertin klingt. Dafür braucht es eine eigene Untersuchung: wie viel die KI sagen und wie sicher sie klingen sollte, damit sie hilft, ohne die Entscheidung abzunehmen.',
   'pr.refs':
     'Das erste Risiko ist als Automation Bias bekannt (<a href="https://doi.org/10.1177/0018720810376055" target="_blank" rel="noopener">Parasuraman &amp; Manzey, 2010</a>). Die eigene Entscheidung vor der KI-Idee abzufragen, ist eine Cognitive Forcing Function: In früheren Studien senkte sie übermäßiges Vertrauen, auch wenn die Oberfläche weniger gefiel (<a href="https://doi.org/10.1145/3449287" target="_blank" rel="noopener">Buçinca et al., 2021</a>).',
   'sc.eyebrow': 'Das Szenario',
