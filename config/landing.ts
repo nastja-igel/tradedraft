@@ -169,7 +169,8 @@ export const landingDE: Record<string, string> = {
   'it.4h': '„Erkannt“ war zu großzügig',
   'it.4p': 'Jede Änderung an einem fehlerhaften Trade zählte als erkannter Fehler. Eine Änderung, die den Fehler bestehen lässt, gilt jetzt als „teilweise“: bemerkt, nicht behoben.',
   'it.5h': 'Der Bildschirm sprang im Moment der Entscheidung',
-  'it.5p': 'Als die letzte Trade-Karte zuklappte, verschwand die Scrollleiste und der ganze Bildschirm verschob sich seitlich, genau dort, wo Menschen ihre Wahl bestätigen. Kein Test sucht danach; jetzt behält er seine Breite.',
+  'it.5p':
+    'Als die letzte Trade-Karte zuklappte, verschwand die Scrollleiste und der ganze Bildschirm verschob sich seitlich, genau dort, wo Menschen ihre Wahl bestätigen. Kein Test sucht danach; jetzt behält er seine Breite.',
   'it.6h': 'Eine Zahl, die nicht aufging',
   'it.6p': '„Vor einem Monat wären es 155 € gewesen“ passte nicht zu 16 % von 10.000 €. Das Portfolio war vor einem Monat kleiner, und genau das sagt der Bildschirm jetzt: „bei einem Portfolio von 9.660 €“.',
   'pd.5h': 'Was ich zuerst mit Compliance klären würde',
