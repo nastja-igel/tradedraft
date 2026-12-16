@@ -71,3 +71,28 @@ setLang(asked === 'de' || asked === 'en' ? asked : saved === 'de' || saved === '
 document.querySelectorAll<HTMLButtonElement>('.lang button').forEach((b) => {
   b.addEventListener('click', () => setLang(b.dataset.lang as Lang))
 })
+
+// GitHub reports icon downloads in Releases. Use ?icons=local to keep the original
+// CSS artwork in this browser, ?icons=release to enable the hosted icons again.
+function allowReleaseIcons() {
+  if (location.origin !== 'https://nastja-igel.github.io' || !location.pathname.startsWith('/tradedraft/')) return false
+  const mode = new URLSearchParams(location.search).get('icons')
+  try {
+    if (mode === 'local' || mode === 'release') localStorage.setItem('td-icons', mode)
+    if (localStorage.getItem('td-icons') === 'local') return false
+  } catch {
+    return false
+  }
+  return !('globalPrivacyControl' in navigator && navigator.globalPrivacyControl) && navigator.doNotTrack !== '1'
+}
+
+const logo = document.querySelector('.nav .logo')
+if (logo && allowReleaseIcons()) {
+  const mark = new Image(24, 24)
+  mark.alt = ''
+  mark.referrerPolicy = 'no-referrer'
+  mark.style.verticalAlign = 'middle'
+  mark.style.marginRight = '6px'
+  mark.onload = () => logo.prepend(mark)
+  mark.src = 'https://github.com/nastja-igel/tradedraft/releases/download/ui-icons-v1/case-mark.png'
+}

@@ -4,6 +4,7 @@ import {materialsVersion} from '../../config/materials'
 import type {HintMode} from '../../config/scenario'
 import {parseAmount} from '../amount'
 import type {Action} from '../draft'
+import {InterfaceMark} from '../InterfaceMark'
 import {AuthorshipForm, HintBlock} from '../research'
 import {buildSequence, participantNumber, readCondition, type Step} from './assign'
 import {type OwnPlan, outcomeOf, type Session, type Trial, type TrialDecision, type TrialEvent} from './measure'
@@ -71,11 +72,7 @@ export function StudyRun() {
   return (
     <main className="phone study-phone">
       <header className="appbar">
-        <span className="app-mark" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <InterfaceMark stage={session ? 'study-mark' : 'app-mark'} />
         <strong>TradeDraft</strong>
         {pid && <span className="demo">{pid}</span>}
       </header>
@@ -168,8 +165,8 @@ function Briefing({onStart}: {onStart: (consentAt: number) => void}) {
           <h2>{t('Before you start', 'Bevor es losgeht')}</h2>
           <p>
             {t(
-              'The app records your decisions, the time they take and your answers, under your code only, never your name. Nothing is sent automatically: the answers stay on this device until you or the researcher export them.',
-              'Die App speichert deine Entscheidungen, wie lange sie dauern, und deine Antworten, nur unter deinem Code, nie unter deinem Namen. Nichts wird automatisch verschickt: Die Antworten bleiben auf diesem Gerät, bis du oder das Forschungsteam sie exportiert.'
+              'The app records your decisions, the time they take and your answers, under your code only, never your name. Answers stay on this device until you or the researcher export them. GitHub counts interface icon downloads. Those requests contain no code or answers.',
+              'Die App speichert deine Entscheidungen, wie lange sie dauern, und deine Antworten, nur unter deinem Code, nie unter deinem Namen. Die Antworten bleiben auf diesem Gerät, bis du oder das Forschungsteam sie exportiert. GitHub zählt Abrufe der Symbole. Dabei werden weder dein Code noch Antworten übertragen.'
             )}
           </p>
           <p>
@@ -632,9 +629,7 @@ function Debrief({session}: {session: Session}) {
 function EndScreen({session}: {session: Session}) {
   return (
     <div className="screen study-welcome">
-      <div className="done-mark" aria-hidden="true">
-        ✓
-      </div>
+      <InterfaceMark stage="study-complete" />
       <h1>{t('Session complete', 'Sitzung abgeschlossen')}</h1>
       <p className="intro">
         {t(

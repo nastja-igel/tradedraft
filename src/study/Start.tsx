@@ -1,4 +1,5 @@
 import {lang, langs, t} from '../../config/i18n'
+import {InterfaceMark} from '../InterfaceMark'
 import {MarketPanel, TickerTape} from './Market'
 import {loadSessions} from './store'
 import './study.css'
@@ -14,11 +15,7 @@ export function Start() {
     <main className="start">
       <header className="start-head">
         <div className="start-brand">
-          <span className="app-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <InterfaceMark />
           <b>TradeDraft</b>
         </div>
         <nav className="study-seg" aria-label={t('Language', 'Sprache')}>

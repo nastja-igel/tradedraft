@@ -4,6 +4,7 @@ import {lang, money, num, pc, t as tx} from '../config/i18n'
 import {entryMode, hintMode, participant, scenario as s, type Trade} from '../config/scenario'
 import {AtlasLimit, type LimitReason, returnSale} from './AtlasLimit'
 import {buildRecord, downloadRecord} from './export'
+import {InterfaceMark} from './InterfaceMark'
 import {Portfolios} from './Portfolios'
 import './style.css'
 import './invest.css'
@@ -616,11 +617,7 @@ function App() {
             <i />
           </button>
         ) : (
-          <span className="app-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <InterfaceMark />
         )}
         <strong>TradeDraft</strong>
         {/* In a study session (?pid=…) the settings are fixed by the link, so the participant cannot switch the variant. */}
